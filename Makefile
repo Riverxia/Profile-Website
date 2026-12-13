@@ -32,12 +32,12 @@ help:  ## list targets
 deps: pydeps node_modules/katex/package.json  ## python + npm deps (katex renders blog math at build time)
 
 pydeps:
-	@$(PYTHON) -c "import markdown" 2>/dev/null || { \
+	@$(PYTHON) -c "import markdown, pygments" 2>/dev/null || { \
 		if command -v uv >/dev/null 2>&1; then \
 			[ -d .venv ] || uv venv .venv; \
-			uv pip install markdown; \
+			uv pip install markdown pygments; \
 		else \
-			echo "python 'markdown' package is missing: pip install markdown" >&2; exit 1; \
+			echo "missing Python build dependencies: pip install markdown pygments" >&2; exit 1; \
 		fi \
 	}
 

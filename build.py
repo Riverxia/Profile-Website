@@ -5,9 +5,13 @@ Each dist/<sub> is one deployable site root (see deploy.sh).
 --pages assembles the GitHub Pages site in dist/pages-build/www/."""
 import datetime, html, json, os, re, shlex, shutil, subprocess, sys
 from collections import Counter
+from importlib.util import find_spec
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import markdown
+
+if find_spec("pygments") is None:
+    sys.exit("syntax highlighting requires Pygments (run `make deps` first)")
 
 ROOT = Path(__file__).parent
 POSTS = ROOT / "posts"

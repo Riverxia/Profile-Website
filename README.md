@@ -16,7 +16,7 @@ HTML/CSS. One tiny inline script (the visitor counter), no trackers, no framewor
 ## Layout
 
 - `comments.js` — blog comments (Firestore), loaded on post pages. `guestbook-client.js` — the guestbook page (served from guestbook.riverxia.sh).
-- `build.py` — static generator (Python 3 + the `markdown` package). Content data (about, awards,
+- `build.py` — static generator (Python 3 with Markdown and Pygments). Content data (about, awards,
   projects, ...) lives at the top of this file.
 - `style.css` — the one stylesheet, copied into each site.
 - `render_math.js` + `package.json` — build-time KaTeX: `$inline$` and `$$display$$` math in posts becomes static HTML (no client-side math script).
@@ -80,7 +80,8 @@ Adding a post: drop `posts/<slug>.md` (no number needed) and deploy.
 
 ## GitHub Pages
 
-Run `python3 build.py --pages` after installing the build dependencies. Publish
+Run `make deps`, then run `python3 build.py --pages` with the Python interpreter
+that has the build dependencies installed (usually `.venv/bin/python3`). Publish
 the contents of `dist/pages-build/www/` (including `.nojekyll`) to the root of
 `main` in `TogiFerretFerret/togiferretferret.github.io`. Pages publishes from
 `main` at `/`. Rebuild and push the output to publish source changes.
