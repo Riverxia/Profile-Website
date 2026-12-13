@@ -49,7 +49,7 @@ WORDS_PER_MINUTE = 225
 
 ABOUT = [
     "hi! i'm riverxia (i go by river). rawr. i'm a high school hacker and programmer who lives mostly in a terminal.",
-    "i captain idktheflag, one of the top high school CTF teams in the US, and mostly play crypto, web and reversing. when i'm not solving CTFs i'm building things: a CTF platform in rust, a poetry editor that scans your verse as you type, a self-hosted mail server, a school LMS client for my terminal.",
+    "i captained idktheflag, one of the top high school CTF teams in the US. i mostly play crypto, web and reversing. when i'm not solving CTFs i'm building things: a CTF platform in rust, a poetry editor that scans your verse as you type, a self-hosted mail server, a school LMS client for my terminal.",
     "started programming at 7 and never stopped. competitive programming (USACO Platinum), algorithms, data structures, web dev. also osu! (top 200k global). this blog is where the writeups, rants and build logs end up.",
 ]
 AWARDS = [
