@@ -33,6 +33,8 @@ def main():
     site_css = (ROOT / "style.css").read_text()
     mimes = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif", ".webp": "image/webp"}
     img = {f"assets/{f.name}": data_uri(f, mimes[f.suffix.lower()]) for f in sorted((ROOT / "assets").iterdir()) if f.suffix.lower() in mimes}
+    for filename in ("favicon.png", "riverxia.png"):
+        img[filename] = data_uri(ROOT / "button" / filename, "image/png")
     has_math = False
     toc, sections = [], []
     for p in posts:
