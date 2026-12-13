@@ -158,7 +158,7 @@ and then, in no order:
 
 ## 8. installing it (if you hate yourself)
 
-the dots have an installer: `curl -s dots.riverxia.sh | bash`. it shallow-clones each component repo and **symlinks it into `~/.config`**. anything already at the target is moved, never deleted, into a timestamped backup folder, and it doesn't use sudo or install packages. `--list` shows components, `--dry-run` changes nothing, `--only nvim,ghostty` picks a few.
+the dots have an installer: `curl -fsSL https://togiferretferret.github.io/dots/dots.sh | bash`. it shallow-clones each component repo and **symlinks it into `~/.config`**. anything already at the target is moved, never deleted, into a timestamped backup folder, and it doesn't use sudo or install packages. `--list` shows components, `--dry-run` changes nothing, `--only nvim,ghostty` picks a few.
 
 (read the script before you pipe anything to bash. including mine.)
 

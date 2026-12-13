@@ -1,26 +1,26 @@
-# riverxia.sh
+# riverxia
 
 Personal site of **riverxia** (river). Hand-made 90s-geocities-style pages, pre-rendered to plain
-HTML/CSS. One tiny inline script (the visitor counter), no trackers, no framework.
+HTML/CSS. The current public site is [togiferretferret.github.io](https://togiferretferret.github.io/).
 
 | site | what |
 |------|------|
-| `riverxia.sh` | home: about, awards, skills, latest posts |
-| `blog.riverxia.sh` | blog (markdown posts in `posts/`) |
-| `projects.riverxia.sh` | projects |
-| `uses.riverxia.sh` | tools, languages and infra |
-| `dots.riverxia.sh` | dotfiles gallery + `curl -s dots.riverxia.sh \| bash` installer (dots/install.sh) |
-| `paste.riverxia.sh` | text pastebin on a Durable Object (worker/paste.js) |
-| `guestbook.riverxia.sh` | open guestbook on a Durable Object (worker/guestbook.js) |
+| `/` | home, selected projects, awards, and latest posts |
+| `/blog/` | posts, series, and RSS |
+| `/projects/` | screenshots, architecture diagrams, and source links |
+| `/uses/` | tools, languages and infrastructure |
+| `/dots/` | dotfiles gallery and `/dots/dots.sh` installer |
+| `/guestbook/` | Firebase guestbook |
+| `/riverxia.sh` | downloadable terminal reader |
 
 ## Layout
 
-- `comments.js` — blog comments (Firestore), loaded on post pages. `guestbook-client.js` — the guestbook page (served from guestbook.riverxia.sh).
+- `comments.js` — blog comments (Firestore). `guestbook-firebase.js` runs the Pages guestbook.
 - `build.py` — static generator (Python 3 with Markdown and Pygments). Content data (about, awards,
   projects, ...) lives at the top of this file.
 - `style.css` — the one stylesheet, copied into each site.
 - `render_math.js` + `package.json` — build-time KaTeX: `$inline$` and `$$display$$` math in posts becomes static HTML (no client-side math script).
-- `posts/<slug>.md` — blog posts; the filename is the url (`blog.riverxia.sh/<slug>`). front matter: `title`, `date`, `description`, `tags`. `time: HH:MM` (optional) orders posts that share a date, newest first; the date on the page never shows it. `id:` is only set on the first 16 posts: it's their old numeric comment key, so existing comments stay attached. new posts need no `id` (comments are keyed by slug). old `/postN` urls redirect to the slugs via `dist/blog/_redirects`.
+- `posts/<slug>.md` — source for `/blog/<slug>.html`. Front matter includes `title`, `date`, `description`, and `tags`. Optional `time: HH:MM` orders posts with the same date. The first 16 posts keep numeric comment IDs. New posts use the slug.
 - `assets/` — images used by posts.
 - `offline.py` — builds one self-contained `dist/blog-offline.html` with every post (css, math fonts and images embedded) for offline reading: `python3 offline.py`.
 - `tui/format-post.awk` — converts posts to 76-column terminal text during the build. The terminal reader opens the generated `<slug>.txt` in a pager.
@@ -37,13 +37,11 @@ match /counters/visits {
 }
 ```
 
-The guestbook is `worker/guestbook.js` on `guestbook.riverxia.sh`: one SQLite Durable Object (class `Guestbook`) holds the entries and the rate-limit
+The original Cloudflare guestbook used `worker/guestbook.js`: one SQLite Durable Object (class `Guestbook`) holds the entries and the rate-limit
 counters, so a signed entry is readable immediately (KV listings lag by up to a minute, which is why it moved off KV). Anyone can sign and
 entries appear right away; abuse is limited per hashed ip (3/hour, 30s apart), plus a global 100/hour cap, length limits, reserved names, a
 2-link cap and a honeypot. Admin delete: click `[admin]` on the page and sign in with the same Google login as the blog comments. The client sends its Firebase ID token and the
-worker verifies it (RS256 signature against Google's securetoken keys, audience, issuer, expiry) and checks `sha256(email)`. Firebase Auth must list
-`guestbook.riverxia.sh` under authorized domains for the popup login to work.
-The client is `guestbook-client.js`. From a terminal: `curl guestbook.riverxia.sh`, `curl -d name=you -d message=hi guestbook.riverxia.sh`.
+worker verifies it (RS256 signature against Google's securetoken keys, audience, issuer, expiry) and checks `sha256(email)`. Its client is `guestbook-client.js`.
 
 ## Develop
 
@@ -65,7 +63,9 @@ make test
 make preview           # opens single Rust backend at http://localhost:8000/
 ```
 
-## Deploy
+## Legacy Cloudflare deployment
+
+This configuration documents the previous custom-domain deployment. The live site uses GitHub Pages.
 
 Each of `dist/www`, `dist/blog`, `dist/projects`, `dist/uses` is its own Cloudflare Worker (static assets):
 `riverxia-www`, `riverxia-blog`, `riverxia-projects`, `riverxia-uses`, `riverxia-dots`, `riverxia-paste`, `riverxia-guestbook`, bound to the seven hostnames (deploy-site.sh attaches a missing custom domain through the CF API).
@@ -86,6 +86,7 @@ that has the build dependencies installed (usually `.venv/bin/python3`). Publish
 the contents of `dist/pages-build/www/` (including `.nojekyll`) to the root of
 `main` in `TogiFerretFerret/togiferretferret.github.io`. Pages publishes from
 `main` at `/`. Rebuild and push the output to publish source changes.
+The build validates internal HTML links, asset URLs, anchors, and RSS URLs against the generated files. It also rejects links to the previous site domains.
 
 In Firebase project `riverxia-dev-portfolio`, add `togiferretferret.github.io`
 under Authentication → Settings → Authorized domains. Keep Anonymous and

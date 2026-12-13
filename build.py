@@ -7,8 +7,10 @@ import datetime, html, json, os, re, shlex, shutil, subprocess, sys
 from collections import Counter
 from importlib.util import find_spec
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 import markdown
+from scripts.check_links import validate_links
 
 if find_spec("pygments") is None:
     sys.exit("syntax highlighting requires Pygments (run `make deps` first)")
@@ -74,7 +76,7 @@ USES = {
                             ("c++", "competitive programming"), ("js/ts + bun", "web stuff"), ("go", "game server work"), ("git + gh", "obviously")],
     "ctf toolbox": [("ida pro + binary ninja", "reversing, personal licenses for both"), ("pwntools, z3, sage", "the usual crypto and pwn kit"),
                     ("binwalk, zsteg, exiftool", "forensics and stego triage"), ("netcat, curl, mitmproxy", "web and traffic poking, all from the terminal")],
-    "infra": [("cloudflare workers", "all four sites here are static-asset workers, plus dns"), ("ovh vps", "mail (postfix, dovecot, rspamd, opendkim, roundcube) and dev stacks"),
+    "infra": [("GitHub Pages", "serves this site and its terminal downloads"), ("cloudflare workers", "static assets and edge services on the original deployment"), ("ovh vps", "mail (postfix, dovecot, rspamd, opendkim, roundcube) and dev stacks"),
               ("docker + kubernetes", "per-team challenge instancing for cctf.rs"), ("tailscale", "private networking between machines")],
     "this site": [("python-markdown + pygments", "posts are markdown files, built to static html"), ("katex", "math rendered at build time, no client js"),
                   ("make", "one command builds, checks, deploys and verifies everything")],
@@ -99,7 +101,7 @@ DOT_SHOTS = [("terminal-wide", "terminal + fastfetch (NERV layout)"), ("wallpape
 PROJECTS = [
     ("cctf.rs", "2026", "CTFd rebuilt from scratch in Rust. hand-rolled SMTP/JWT, rhai scripting, per-team k8s instancing.", "Rust, Kubernetes", "cctf-rs"),
     ("Prosody Writer", "2026", "realtime poetry editor: live stress, meter, rhyme, sound devices and form detection. an incremental DP over the full Prosodic library, so scansion never enumerates pronunciations.", "Python, FastAPI, Prosodic, JavaScript", "prosody-writer"),
-    ("Personal Website", "2026", "this site. static, no build framework. six subdomains, a curl-able terminal version of it, and a one-line dotfiles installer.", "Python, HTML, CSS, Cloudflare Workers", ""),
+    ("Personal Website", "2026", "this site. static pages, a curl-able terminal version, and a one-line dotfiles installer.", "Python, HTML, CSS", "website-is-a-makefile"),
     ("paste.riverxia.sh", "2026", "tiny text pastebin: curl it, expiring pastes, delete tokens, rate limited.", "JavaScript, Cloudflare Durable Objects", ""),
     ("Hyprland dots", "2025-2026", "from-scratch hyprland rice on apple silicon: lua config, quickshell UI, CIELAB wallpaper color pipeline. installs with one curl.", "Lua, QML, Python, GLSL", ""),
     ("AI Vision Assistant", "2025, wip", "real-time visual analysis assistant.", "Python, TensorFlow, OpenCV", ""),
@@ -110,18 +112,31 @@ PROJECTS = [
 ]
 PROJECT_LINKS = {
     "paste.riverxia.sh": [("try it", "https://paste.riverxia.sh")],
-    "Hyprland dots": [("gallery + installer", "https://dots.riverxia.sh"), ("repo", "https://github.com/TogiFerretFerret/dotfiles")],
+    "Hyprland dots": [("repo", "https://github.com/TogiFerretFerret/dotfiles")],
     "cctf.rs": [("repo", "https://github.com/TogiFerretFerret/cctf.rs")],
     "Prosody Writer": [("repo", "https://github.com/TogiFerretFerret/prosody-writer")],
     "Neovim Dots": [("repo", "https://github.com/TogiFerretFerret/nvim-dots")],
+}
+SELECTED_PROJECTS = {
+    "Prosody Writer": {
+        "summary": "A poetry editor that scans stress and meter as you type. Its incremental parser reuses work across edits.",
+        "image": ("blog", "assets/prosody-writer.webp", 1000, 617, "Prosody Writer showing two lines of verse alongside stress and meter analysis"),
+        "flow": ("Browser editor", "FastAPI", "Prosodic pronunciations", "Incremental dynamic program"),
+    },
+    "cctf.rs": {
+        "summary": "A headless CTF platform in Rust with live scoring and isolated challenge instances for each team.",
+        "flow": ("Web UI or CLI", "Rust API · JSON + SSE", "Scoring and instance services", "PostgreSQL · Kubernetes"),
+    },
+    "Hyprland dots": {
+        "summary": "A custom Hyprland desktop for Apple silicon with a Quickshell dashboard and wallpaper-driven colors.",
+        "image": ("dots", "shots/terminal-wide.webp", 1600, 1000, "Hyprland desktop with the terminal and NERV-style Fastfetch dashboard"),
+        "flow": ("Wallpaper", "CIELAB color extraction", "Shared theme", "Hyprland and Quickshell"),
+    },
 }
 BUTTONS = [("GitHub", "#000", "#fff", SOCIALS[0][1]), ("CTFtime", "#900", "#fff", SOCIALS[1][1]),
            ("osu!", "#e4a", "#fff", SOCIALS[2][1]), ("AO3", "#900", "#fc9", SOCIALS[3][1])]
 
 e = html.escape
-
-# my own 88x31 (drawn by a friend; source in button/). hotlinking is fine, it is 2 KB.
-BUTTON_HTML = f'<a href="https://{DOMAIN}/"><img src="https://{DOMAIN}/riverxia.gif" width="88" height="31" alt="riverxia.sh"></a>'
 
 # visitor counter: one Firestore REST call per browser session (rules: see README)
 COUNTER_JS = """(function(){var P="riverxia-dev-portfolio",K="AIzaSyC1dC4f5h8_WeOQnvrblH3VJ8pdeU4Iey4",
@@ -194,11 +209,55 @@ def url(sub, path=""):
     return f"https://{host}/{path}"
 
 
+def public_url(sub, path=""):
+    if PROD and not PAGES:
+        return url(sub, path)
+    prefix = "" if sub == "www" else f"{sub}/"
+    return f"{PAGES_ORIGIN}/{prefix}{path}"
+
+
+def project_links(title, post, link_to=url):
+    links = list(PROJECT_LINKS.get(title, []))
+    if post:
+        links.append(("writeup", link_to("blog", f"{post}.html")))
+    if title == "Hyprland dots":
+        links.insert(0, ("gallery + installer", link_to("dots")))
+    return links
+
+
+def selected_projects(full=False):
+    cards = []
+    for title, project in SELECTED_PROJECTS.items():
+        _, _, _, stack, post = next(p for p in PROJECTS if p[0] == title)
+        links = " ".join(
+            f'<a href="{e(href)}">[{e(label)}]</a>' for label, href in project_links(title, post)
+        )
+        media = ""
+        if "image" in project:
+            sub, path, width, height, alt = project["image"]
+            src = url(sub, path)
+            media = f'<a href="{src}"><img src="{src}" width="{width}" height="{height}" alt="{e(alt)}" loading="lazy" decoding="async"></a>'
+        diagram = ""
+        if full or not media:
+            steps = "".join(f"<li>{e(step)}</li>" for step in project["flow"])
+            diagram = f'<figure class="project-flow"><figcaption>Architecture</figcaption><ol>{steps}</ol></figure>'
+        cards.append(
+            f'<section class="box selected-project"><h3>{e(title)}</h3><p>{e(project["summary"])}</p>'
+            f'<p class="dim">{e(stack)}</p><p>{links}</p>{media}{diagram}</section>'
+        )
+    return '<section class="selected-work"><h2>selected projects</h2><div class="selected-grid">' + "".join(cards) + "</div></section>"
+
+
 def page(sub, title, body, desc="", extra="", head_extra=""):
-    nav = "".join(f'<li><a class="{"on" if s == sub else ""}" href="{url(s)}">{n}</a></li>' for n, s in SUBS if not (PAGES and s == "paste"))
+    current = ' class="on" aria-current="page"'
+    nav = "".join(
+        f'<li><a{current if s == sub else ""} href="{url(s)}">{n}</a></li>'
+        for n, s in SUBS if not (PAGES and s == "paste")
+    )
     asset_base = "/" if PAGES else ""
     btns = "".join(f'<a class="b88" style="background:{bg};color:{fg}" href="{u or "#"}">{e(n)}</a>' for n, bg, fg, u in BUTTONS)
-    mq = " &#9733; ".join(["welcome to riverxia.sh", "CTF player", "competitive programmer", "osu! enjoyer", "rust haver", "thanks for visiting"] * 2)
+    button_html = f'<a href="{public_url("www")}"><img src="{public_url("www", "riverxia.gif")}" width="88" height="31" alt="riverxia"></a>'
+    mq = " &#9733; ".join(["welcome to my site", "CTF player", "competitive programmer", "osu! enjoyer", "rust haver", "thanks for visiting"] * 2)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -207,20 +266,22 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <link rel="icon" type="image/png" sizes="16x16" href="{asset_base}favicon.png">
 <link rel="stylesheet" href="{asset_base}style.css">
 {head_extra}</head><body>
-<div class="top"><div class="logo"><a href="{url('www')}">riverxia<span>.sh</span></a></div>
+<div class="top"><div class="logo"><a href="{url('www')}">river<span>xia</span></a></div>
 <div class="marq"><span>{mq}</span></div></div>
-<div class="frame">
-<aside>
+<div class="frame site-frame">
+<nav class="site-nav" aria-label="Main navigation">
 <div class="box"><h3>~ menu ~</h3><ul class="menu">{nav}</ul></div>
-<div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
-<div class="box mybtn"><h3>link to me</h3><p><picture><source media="(prefers-reduced-motion: reduce)" srcset="{asset_base}riverxia.png"><img src="{asset_base}riverxia.gif" width="88" height="31" alt="riverxia.sh"></picture></p>
-<details><summary class="dim">copy the html</summary><textarea readonly rows="5" onfocus="this.select()">{e(BUTTON_HTML)}</textarea></details></div>
-<div class="box"><h3>stats</h3><p class="cnt">you are visitor<br><b id="hits">???????</b></p></div>
-</aside>
+</nav>
 <main>
 {body}
 <footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. js only for the visitor counter and blog comments. &copy; 2026 riverxia &middot; <a href="https://github.com/TogiFerretFerret/Profile-Website">source</a></footer>
 </main>
+<aside class="site-extras" aria-label="Elsewhere and site extras">
+<div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
+<div class="box mybtn"><h3>link to me</h3><p><picture><source media="(prefers-reduced-motion: reduce)" srcset="{asset_base}riverxia.png"><img src="{asset_base}riverxia.gif" width="88" height="31" alt="riverxia site button"></picture></p>
+<details><summary class="dim">copy the html</summary><textarea readonly rows="5" onfocus="this.select()">{e(button_html)}</textarea></details></div>
+<div class="box"><h3>stats</h3><p class="cnt">you are visitor<br><b id="hits">???????</b></p></div>
+</aside>
 </div>
 <script>{COUNTER_JS}</script>
 {extra}
@@ -312,13 +373,13 @@ def build_series(posts):
 
 def build_tui(posts):
     """dist/www/riverxia.sh: bash TUI of the site (template in tui/riverxia.sh, site data embedded as shell strings)."""
-    host = lambda sub: f"https://{DOMAIN}" if sub == "www" else f"https://{sub}.{DOMAIN}"
-    if PAGES:
-        host = lambda sub: PAGES_ORIGIN + url(sub).rstrip("/")
-    services = [f"* {host('guestbook')} - guestbook"] if PAGES else [
+    host = lambda sub: public_url(sub).rstrip("/")
+    installer = public_url("dots", "dots.sh")
+    legacy = PROD and not PAGES
+    services = [
         f"* {host('guestbook')} - guestbook, open to everyone: curl -d name=you -d message=hi guestbook.{DOMAIN}",
         f"* {host('paste')} - tiny text pastebin: echo hi | curl --data-binary @- paste.{DOMAIN}",
-    ]
+    ] if legacy else [f"* {host('guestbook')} - guestbook"]
     nl = "\n\n"
     texts = [
         nl.join(["## about", *ABOUT, "## elsewhere", *[f"* {n}: {u}" for n, u in SOCIALS],
@@ -328,11 +389,11 @@ def build_tui(posts):
                  *services]),
         "",  # posts tab is a list, generated at runtime
         nl.join(["## ctf teams", *[f"* {n} - {r}, {k} {u}" for n, r, k, u in TEAMS], "## awards & stuff", *[f"* {a} - {b}" for a, b in AWARDS]]),
-        nl.join(["## projects", *[f"* {t} ({y}) - {d} stack: {s}" + "".join(f" [{n}: {u}]" for n, u in PROJECT_LINKS.get(t, [])) + (f" [writeup: {host('blog')}/{post}]" if post else "")
-                                  for t, y, d, s, post in PROJECTS]]),
+        nl.join(["## projects", *[f"* {t} ({y}) - {d} stack: {s}" + "".join(f" [{n}: {u}]" for n, u in project_links(t, post, public_url))
+                                  for t, y, d, s, post in PROJECTS if legacy or t != f"paste.{DOMAIN}"]]),
         nl.join(f"## {k}\n" + "\n".join(f"* {n} - {d}" for n, d in v) for k, v in USES.items()),
         nl.join(["## dots", f"hyprland on apple silicon, built from scratch. gallery: {host('dots')}",
-                 "## install", f"* all of it, interactively: curl -s dots.{DOMAIN} | bash", f"* just some: curl -s dots.{DOMAIN} | bash -s -- --only nvim,ghostty,fish",
+                 "## install", f"* all of it, interactively: curl -fsSL {installer} | bash", f"* just some: curl -fsSL {installer} | bash -s -- --only nvim,ghostty,fish",
                  "* flags: --list --dry-run --all --yes. existing configs are moved to a backup, never deleted. no sudo.",
                  "## components", *[f"* {n} - {d} (github.com/{r})" for n, r, d, _ in DOTS]]),
     ]
@@ -361,10 +422,14 @@ def build(posts):
     teams = "".join(f'<li><b><a href="{u}">{e(n)}</a></b> <br><span class="dim">{e(r)} &middot; {e(k)}</span></li>' for n, r, k, u in TEAMS)
     latest = "".join(f'<li><span class="dim">{p["date"]}</span> <a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a></li>' for p in posts[:6])
     paste_link = "" if PAGES else f'<li><a href="{url("paste")}">paste</a> <span class="dim">tiny text pastebin</span></li>'
+    terminal = public_url("www", "riverxia.sh")
+    installer = public_url("dots", "dots.sh")
     body = f"""<h1>~*~ hi, i'm river ~*~</h1>
 <p class="tagline">ur friendly pansexual paragirlflux genderfae hecker/best otokonoko:3<br>aka gaslight gatekeep get shell (she/her/they/them)</p>
+<p class="intro-lead">{e(ABOUT[0])}</p>
+{selected_projects()}
 <div class="cols">
-<section class="box"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT)}</section>
+<section class="box"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT[1:])}</section>
 <section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">&gt;&gt; all posts</a> <span class='new'>NEW!</span></p></section>
 <section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">&gt;&gt; my ctftime profile</a></p></section>
 <section class="box"><h2>awards &amp; stuff</h2><ul>{aw}</ul></section>
@@ -376,11 +441,11 @@ def build(posts):
 {paste_link}
 <li><a href="{url('guestbook')}">guestbook</a> <span class="dim">say hi!</span></li></ul></section>
 <section class="box"><h2>terminal version</h2><p>prefer a terminal? this site has a tui:</p>
-<pre class="wrap"><code>curl -s riverxia.sh | bash</code></pre>
-<p class="dim">or with wget (it always saves as index.html):</p>
-<pre class="wrap"><code>wget riverxia.sh; bash index.html</code></pre>
+<pre class="wrap"><code>curl -fsSL {terminal} | bash</code></pre>
+<p class="dim">or with wget:</p>
+<pre class="wrap"><code>wget -O riverxia.sh {terminal} &amp;&amp; bash riverxia.sh</code></pre>
 <p>and my dotfiles, one line:</p>
-<pre class="wrap"><code>curl -s dots.{DOMAIN} | bash</code></pre>
+<pre class="wrap"><code>curl -fsSL {installer} | bash</code></pre>
 <p class="dim">plain bash, <a href="{url('www', 'riverxia.sh')}">read it first</a> if you like. h/l tabs, j/k move, enter reads a post, q quits.</p></section>
 </div>"""
     (DIST / "www" / "index.html").write_text(page("www", "riverxia", body, "river's corner of the internet"))
@@ -398,21 +463,19 @@ def build(posts):
 
     items = ""
     for t, y, d, s, post in PROJECTS:
-        if PAGES and t == f"paste.{DOMAIN}":
+        if t in SELECTED_PROJECTS or (PAGES and t == f"paste.{DOMAIN}"):
             continue
-        ls = list(PROJECT_LINKS.get(t, []))
-        if post:
-            ls.append(("writeup", url("blog", post + ".html")))
+        ls = project_links(t, post)
         l = "<p>" + " ".join(f'<a href="{e(u)}">[{e(n)}]</a>' for n, u in ls) + "</p>" if ls else ""
         items += f"<section class='box'><h2>{e(t)}</h2><p class='dim'>{e(y)}</p><p>{e(d)}</p><p class='dim'>stack: {e(s)}</p>{l}</section>"
-    (DIST / "projects" / "index.html").write_text(page("projects", "projects - riverxia", f"<h1>projects.{DOMAIN}</h1><div class='cols'>{items}</div>"))
+    (DIST / "projects" / "index.html").write_text(page("projects", "projects - riverxia", f"<h1>projects</h1>{selected_projects(full=True)}<h2>other projects</h2><div class='cols'>{items}</div>"))
 
     shots = "".join(f"<figure class='shot'><a href='shots/{f}.webp'><img src='shots/{f}.webp' alt='{e(c)}' loading='lazy'></a><figcaption class='dim'>{e(c)}</figcaption></figure>" for f, c in DOT_SHOTS)
     comps = "".join(f"<li><b><a href='https://github.com/{r}'>{e(n)}</a></b> <span class='dim'>&mdash; {e(d)}</span>" + (f"<br><span class='dim'>note: {e(note)}</span>" if note else "") + "</li>" for n, r, d, note in DOTS)
-    dots_body = f"""<h1>dots.{DOMAIN}</h1><p class="tagline">hyprland on apple silicon, built from scratch. nothing copied from anyone else.</p>
-<section class="box"><h2>install</h2><p>pick what you want, it asks first:</p><pre class="wrap"><code>curl -s dots.{DOMAIN} | bash</code></pre>
-<p class="dim">or just some of it (no questions beyond the confirm):</p><pre class="wrap"><code>curl -s dots.{DOMAIN} | bash -s -- --only nvim,ghostty,fish</code></pre>
-<p class="dim">wget: <code>wget dots.{DOMAIN}; bash index.html</code>. flags: <code>--list</code> <code>--dry-run</code> <code>--all</code> <code>--yes</code>.
+    dots_body = f"""<h1>dotfiles</h1><p class="tagline">hyprland on apple silicon, built from scratch. nothing copied from anyone else.</p>
+<section class="box"><h2>install</h2><p>pick what you want, it asks first:</p><pre class="wrap"><code>curl -fsSL {installer} | bash</code></pre>
+<p class="dim">or just some of it (no questions beyond the confirm):</p><pre class="wrap"><code>curl -fsSL {installer} | bash -s -- --only nvim,ghostty,fish</code></pre>
+<p class="dim">wget: <code>wget -O dots.sh {installer} &amp;&amp; bash dots.sh</code>. flags: <code>--list</code> <code>--dry-run</code> <code>--all</code> <code>--yes</code>.
 it shallow-clones each repo into <code>~/.local/share/riverxia-dots</code> and symlinks it into <code>~/.config</code>. anything already there is <b>moved</b> to a timestamped backup, never deleted. no sudo, no package installs.
 <a href="{url('dots', 'dots.sh')}">read the script first</a>, please.</p>
 <p class="dim">heads up: these were written for one machine (an M-series macbook running asahi). expect to adjust monitors, paths and packages.</p></section>
@@ -438,7 +501,7 @@ text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw:
     (DIST / "paste" / "index.html").write_text(page("paste", "paste - riverxia", paste_body, "text pastebin on cloudflare durable objects"))
 
     ub = "".join(f"<section class='box'><h2>{e(k)}</h2><ul>" + "".join(f"<li><b>{e(n)}</b> <span class='dim'>&mdash; {e(d)}</span></li>" for n, d in v) + "</ul></section>" for k, v in USES.items())
-    (DIST / "uses" / "index.html").write_text(page("uses", "uses - riverxia", f"<h1>uses.{DOMAIN}</h1><p class='tagline'>the tools, languages and infra i actually use</p><div class='cols'>{ub}</div>"))
+    (DIST / "uses" / "index.html").write_text(page("uses", "uses - riverxia", f"<h1>uses</h1><p class='tagline'>the tools, languages and infra i actually use</p><div class='cols'>{ub}</div>"))
 
     md = markdown.Markdown(extensions=["fenced_code", "tables", "codehilite"],
                            extension_configs={"codehilite": {"noclasses": True, "pygments_style": "native"}})
@@ -516,4 +579,11 @@ if __name__ == "__main__":
             (DIST / sub).rename(DIST / "www" / sub)
         (DIST / "www" / "_redirects").unlink()
         (DIST / "www" / ".nojekyll").touch()
+        validate_links({urlsplit(PAGES_ORIGIN).hostname: (DIST / "www").resolve()},
+                       retired_hosts=(DOMAIN, "riverxia.vercel.app"))
+    elif PROD:
+        validate_links({urlsplit(url(sub)).hostname: (DIST / sub).resolve() for _, sub in SUBS},
+                       clean_urls=True)
+    else:
+        validate_links({"preview.invalid": DIST.resolve()})
     print("built", len(posts), "posts" + (f" ({len(HIDDEN)} scheduled, hidden until their date: {', '.join(HIDDEN)})" if HIDDEN else ""))

@@ -17,7 +17,7 @@ MAKEFLAGS += --no-print-directory
 export
 
 SITES  := www blog projects uses dots paste guestbook
-SRC    := build.py tui/riverxia.sh tui/format-post.awk dots/install.sh $(wildcard dots/shots/*) worker/front.js worker/paste.js guestbook-client.js worker/guestbook.js button/riverxia.png button/riverxia.gif button/favicon.png scripts/deploy-site.sh style.css comments.js bimi.svg render_math.js package.json $(wildcard posts/*.md assets/*)
+SRC    := build.py scripts/check_links.py tui/riverxia.sh tui/format-post.awk dots/install.sh $(wildcard dots/shots/*) worker/front.js worker/paste.js guestbook-client.js worker/guestbook.js button/riverxia.png button/riverxia.gif button/favicon.png scripts/deploy-site.sh style.css comments.js bimi.svg render_math.js package.json $(wildcard posts/*.md assets/*)
 OFFLINE_OUT ?= $(HOME)/riverxia-blog-offline.html
 PYTHON ?= $(shell if [ -f .venv/bin/python3 ]; then echo .venv/bin/python3; elif command -v python3 >/dev/null 2>&1; then echo python3; else echo python; fi)
 PORT   ?= 8000

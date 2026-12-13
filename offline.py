@@ -58,14 +58,14 @@ aside .toc{padding-left:1rem;font-size:.9rem}aside .toc li{margin-bottom:.5rem}
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>riverxia.sh blog (offline)</title>
+<title>riverxia blog (offline)</title>
 <style>{css}</style></head><body id="top">
-<div class="top"><div class="logo"><a href="#top">riverxia<span>.sh</span></a></div>
+<div class="top"><div class="logo"><a href="#top">river<span>xia</span></a></div>
 <div class="marq"><span>blog - offline edition - {len(posts)} posts - no internet required</span></div></div>
 <div class="frame">
 <aside><div class="box"><h3>~ posts ~</h3><ul class="toc">{''.join(toc)}</ul></div></aside>
 <main>{''.join(sections)}
-<footer><hr>offline copy of blog.riverxia.sh. read online for comments. &copy; riverxia</footer></main>
+<footer><hr>offline copy of the <a href="{build.PAGES_ORIGIN}/blog/">riverxia blog</a>. read online for comments. &copy; riverxia</footer></main>
 </div></body></html>
 """
     OUT.parent.mkdir(parents=True, exist_ok=True)

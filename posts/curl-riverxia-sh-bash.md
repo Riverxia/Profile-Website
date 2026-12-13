@@ -1,11 +1,13 @@
 ---
 title: curl riverxia.sh | bash — a terminal version of my site, a dotfiles installer, and a pastebin
 date: 2026-10-21
-description: how one cloudflare worker makes riverxia.sh answer curl and wget with a bash tui instead of html, why `wget riverxia.sh; bash riverxia.sh` can never work, the one-line installer behind dots.riverxia.sh, and a tiny pastebin on workers kv. plus the dumb thing i found in my fish config.
+description: how the old cloudflare deployment served a bash tui, a one-line dotfiles installer, and a tiny pastebin. includes the current github pages commands. plus the dumb thing i found in my fish config.
 tags: webdev,cloudflare,bash,dotfiles,writeup
 ---
 
 # curl riverxia.sh | bash
+
+> The site now lives on GitHub Pages. The Cloudflare examples below describe the original deployment. Use the commands at the end for the current terminal site and dotfiles installer. The paste service was retired.
 
 i have too many subdomains and i regret nothing. 
 
@@ -39,7 +41,7 @@ my original plan was `wget riverxia.sh; bash riverxia.sh`. cute, symmetrical, an
 
 wget names the downloaded file after the url you typed. the url is `riverxia.sh/`, there's no filename in it, so you get `index.html`. always. i tried the clever fix: redirect wget to `/riverxia.sh` so the *final* url ends in the right name. wget2 (the new one, what i have) still saves `index.html`, because it keeps the original name unless you pass `--trust-server-names`. same for `--content-disposition`. both off by default.
 
-so what works is:
+on the old deployment, this is what worked:
 
 ```sh
 curl -s riverxia.sh | bash                   # the normal way
@@ -57,7 +59,7 @@ some things that were annoying:
 
 - **stdin is the script.** when you pipe into bash, stdin is the pipe, so `read` would eat the rest of the script. every keypress read has to come from `/dev/tty` explicitly.
 - **no tty, no tui.** if stdout isn't a terminal or there's no `/dev/tty`, it falls back to dumping everything as plain text (`--plain` forces it).
-- **posts are fetched lazily.** the script embeds the post *list* but not the post bodies. pressing enter runs `curl blog.riverxia.sh/<slug>.md | less -R`, so i copy each post's markdown next to its html at build time.
+- **posts are fetched lazily.** the script embeds the post *list* but not the post bodies. pressing enter now fetches a preformatted `<slug>.txt` file from the blog and opens it in the pager.
 - **old-bash manners.** no associative arrays and no `mapfile`, so it mostly behaves on macos's ancient bash 3.2. (i haven't tested it there, and the arrow keys probably want bash 4 for `read -t 0.05`. `h`/`j`/`k`/`l` will work regardless.)
 - **testing a tui without tmux.** i don't have tmux installed, so i drove it with a python `pty`, sent it keypresses, and read the screen back. it works!
 
@@ -88,13 +90,13 @@ while reading my own repos to write the installer, i found two things i'm not pr
 
 (it never actually got committed, i checked the history.) the fix is to keep secrets in a file *outside* the repo, source it from `config.fish`, erase the universal variables, and put `fish_variables*` in `.gitignore` and untrack it. if you've ever typed `set -Ux SOMETHING_KEY ...`, go look at your own.
 
-## paste.riverxia.sh
+## the old pastebin
 
 a pastebin, because every project needs one and workers kv is *right there*.
 
 ```sh
-echo hello | curl --data-binary @- paste.riverxia.sh
-curl -T notes.txt "paste.riverxia.sh?ttl=1d"
+echo hello | curl --data-binary @- "$PASTE_URL"
+curl -T notes.txt "$PASTE_URL?ttl=1d"
 ```
 
 you get a url back. an 8-character random id maps to the text in kv. it's tiny on purpose:
@@ -117,8 +119,7 @@ it also fixed a bug i didn't know i had: my 404 page existed but wasn't being se
 
 ## so
 
-- try it: `curl -s riverxia.sh | bash`
-- steal my dots (carefully): `curl -s dots.riverxia.sh | bash -s -- --dry-run`
-- paste something: `echo hi | curl --data-binary @- paste.riverxia.sh`
+- try it: `curl -fsSL https://togiferretferret.github.io/riverxia.sh | bash`
+- steal my dots (carefully): `curl -fsSL https://togiferretferret.github.io/dots/dots.sh | bash -s -- --dry-run`
 
-and [read the scripts](https://riverxia.sh/riverxia.sh) before you pipe them into your shell. you should do that for everyone, including me.
+and [read the scripts](https://togiferretferret.github.io/riverxia.sh) before you pipe them into your shell. you should do that for everyone, including me.
