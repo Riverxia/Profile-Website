@@ -46,18 +46,6 @@ SERIES = {
     ),
 }
 WORDS_PER_MINUTE = 225
-VIEW_JS = """(() => {
-  const choice = new URLSearchParams(location.search).get("view");
-  let tv = choice === "tv";
-  try {
-    if (choice === "tv" || choice === "standard") {
-      localStorage.setItem("riverxia-view", choice);
-    } else {
-      tv = localStorage.getItem("riverxia-view") === "tv";
-    }
-  } catch {}
-  if (tv) document.documentElement.dataset.view = "tv";
-})();"""
 
 ABOUT = [
     "hi! i'm riverxia (i go by river). rawr. i'm a high school hacker and programmer who lives mostly in a terminal.",
@@ -275,7 +263,6 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc or title)}">
-<script>{VIEW_JS}</script>
 <link rel="icon" type="image/png" sizes="16x16" href="{asset_base}favicon.png">
 <link rel="stylesheet" href="{asset_base}style.css">
 {head_extra}</head><body>
@@ -288,7 +275,7 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 </nav>
 <main id="main-content" tabindex="-1">
 {body}
-<footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. &copy; 2026 riverxia &middot; <a href="https://github.com/TogiFerretFerret/Profile-Website">source</a> &middot; <a class="tv-on" href="?view=tv">TV view</a><a class="tv-off" href="?view=standard">Standard view</a></footer>
+<footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. &copy; 2026 riverxia &middot; <a href="https://github.com/TogiFerretFerret/Profile-Website">source</a></footer>
 </main>
 <aside class="site-extras" aria-label="Elsewhere and site extras">
 <div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
