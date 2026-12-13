@@ -39,8 +39,8 @@ h3{margin:.2rem 0 .4rem;text-align:center;color:#ff0;font-size:1rem;border-botto
 .home-mascot{float:right;margin:.35rem 0 .65rem 1rem;text-align:center}
 .home-mascot img{display:block;box-sizing:content-box;border:2px outset var(--mascot-border);image-rendering:pixelated}
 .home-mascot figcaption{margin-top:.25rem;font-size:.875rem}
-.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
-@media(max-width:60rem){.home-columns{grid-template-columns:minmax(0,1fr);gap:0}}
+.home-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media(max-width:75rem){.home-columns{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:46rem){.home-mascot img{width:64px;height:64px;margin-inline:auto}}
 .selected-work{margin-bottom:1rem}
 .selected-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}

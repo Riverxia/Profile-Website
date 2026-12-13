@@ -437,7 +437,13 @@ def build(posts):
 <div class="home-columns">
 <div>
 <section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">all posts and series</a></p></section>
+<section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">my CTFtime profile</a></p></section>
+</div>
+<div>
 <section class="box"><h2>awards &amp; stuff</h2><ul>{awards}</ul></section>
+<section class="box"><h2>skills</h2><ul>{sk}</ul></section>
+</div>
+<div>
 <section class="box"><h2>site map</h2><ul>
 <li><a href="{url('blog')}">blog</a> <span class="dim">writeups, rants, build logs</span></li>
 <li><a href="{url('projects')}">projects</a> <span class="dim">things i made</span></li>
@@ -445,10 +451,6 @@ def build(posts):
 <li><a href="{url('dots')}">dots</a> <span class="dim">hyprland rice + one-line installer</span></li>
 {paste_link}
 <li><a href="{url('guestbook')}">guestbook</a> <span class="dim">say hi!</span></li></ul></section>
-</div>
-<div>
-<section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">my CTFtime profile</a></p></section>
-<section class="box"><h2>skills</h2><ul>{sk}</ul></section>
 <section class="box"><h2>terminal version</h2><p>read the site in your terminal:</p>
 <pre class="wrap"><code>curl -fsSL {terminal} | bash</code></pre>
 <p class="dim">or with wget:</p>
