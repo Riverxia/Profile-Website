@@ -416,30 +416,47 @@ def build(posts):
         for f in ("riverxia.png", "riverxia.gif", "favicon.png"):
             shutil.copy(ROOT / "button" / f, DIST / sub / f)
 
-    awards = [f"<li><b>{e(a)}</b> <span class='dim'>&mdash; {e(b)}</span></li>" for a, b in AWARDS]
+    awards = "".join(f"<li><b>{e(a)}</b> <span class='dim'>&mdash; {e(b)}</span></li>" for a, b in AWARDS)
     sk = "".join(f"<li><b>{k}</b>: {e(v)}</li>" for k, v in SKILLS.items())
     teams = "".join(f'<li><b><a href="{u}">{e(n)}</a></b> <br><span class="dim">{e(r)} &middot; {e(k)}</span></li>' for n, r, k, u in TEAMS)
     latest = "".join(
-        f'<li><a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a>'
-        f'<time datetime="{p["date"]}">{p["date"]}</time></li>'
+        f'<li><time class="dim" datetime="{p["date"]}">{p["date"]}</time> '
+        f'<a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a></li>'
         for p in posts[:6]
     )
     terminal = public_url("www", "riverxia.sh")
     installer = public_url("dots", "dots.sh")
+    paste_link = "" if PAGES else f'<li><a href="{url("paste")}">paste</a> <span class="dim">tiny text pastebin</span></li>'
     body = f"""<div class="home-index">
 <h1>~*~ hi, i'm river ~*~</h1>
 <p class="tagline">ur friendly pansexual paragirlflux genderfae hecker/best otokonoko:3<br>aka gaslight gatekeep get shell (she/her/they/them)</p>
-<section class="box home-about"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT)}</section>
+<section class="box home-about"><h2>about me</h2>
+<figure class="home-mascot"><img src="favicon.png" alt="Nybble, the purple pixel-art mascot" width="96" height="96">
+<figcaption><a href="{url('blog', 'nybble-but-management.html')}">Nybble</a><br><span class="dim">official site pet</span></figcaption></figure>
+{''.join(f'<p>{e(x)}</p>' for x in ABOUT)}</section>
 <div class="home-columns">
-<section><h2>latest posts</h2><ul class="home-posts">{latest}</ul><p><a href="{url('blog')}">all posts and series</a></p>
-<details class="home-terminal"><summary>read the site in your terminal</summary>
+<div>
+<section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">all posts and series</a></p></section>
+<section class="box"><h2>awards &amp; stuff</h2><ul>{awards}</ul></section>
+<section class="box"><h2>site map</h2><ul>
+<li><a href="{url('blog')}">blog</a> <span class="dim">writeups, rants, build logs</span></li>
+<li><a href="{url('projects')}">projects</a> <span class="dim">things i made</span></li>
+<li><a href="{url('uses')}">uses</a> <span class="dim">tools, languages, infra</span></li>
+<li><a href="{url('dots')}">dots</a> <span class="dim">hyprland rice + one-line installer</span></li>
+{paste_link}
+<li><a href="{url('guestbook')}">guestbook</a> <span class="dim">say hi!</span></li></ul></section>
+</div>
+<div>
+<section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">my CTFtime profile</a></p></section>
+<section class="box"><h2>skills</h2><ul>{sk}</ul></section>
+<section class="box"><h2>terminal version</h2><p>read the site in your terminal:</p>
 <pre class="wrap"><code>curl -fsSL {terminal} | bash</code></pre>
-<p><a href="{url('www', 'riverxia.sh')}">read the script</a> or see <a href="{url('blog', 'curl-riverxia-sh-bash.html')}">how it works</a>.</p></details>
-</section>
-<section><h2>competitions</h2><ul class="home-teams">{teams}</ul>
-<ul class="home-awards">{''.join(awards[:3])}</ul>
-<details><summary>more results</summary><ul>{''.join(awards[3:])}</ul></details>
-<p><a href="{SOCIALS[1][1]}">my CTFtime profile</a></p></section>
+<p class="dim">or with wget:</p>
+<pre class="wrap"><code>wget -O riverxia.sh {terminal} &amp;&amp; bash riverxia.sh</code></pre>
+<p>and my dotfiles, one line:</p>
+<pre class="wrap"><code>curl -fsSL {installer} | bash</code></pre>
+<p><a href="{url('www', 'riverxia.sh')}">read the script</a> or see <a href="{url('blog', 'curl-riverxia-sh-bash.html')}">how it works</a>.</p></section>
+</div>
 </div>
 </div>"""
     (DIST / "www" / "index.html").write_text(page("www", "riverxia", body, "river's corner of the internet"))
@@ -494,8 +511,7 @@ some-command 2>&1 | curl --data-binary @- paste.{DOMAIN}</code></pre>
 text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw: <code>/raw/&lt;id&gt;</code>. don't paste secrets, i can read the database.</p></section>"""
     (DIST / "paste" / "index.html").write_text(page("paste", "paste - riverxia", paste_body, "text pastebin on cloudflare durable objects"))
 
-    ub = f"<section class='box'><h2>skills</h2><ul>{sk}</ul></section>"
-    ub += "".join(f"<section class='box'><h2>{e(k)}</h2><ul>" + "".join(f"<li><b>{e(n)}</b> <span class='dim'>&mdash; {e(d)}</span></li>" for n, d in v) + "</ul></section>" for k, v in USES.items())
+    ub = "".join(f"<section class='box'><h2>{e(k)}</h2><ul>" + "".join(f"<li><b>{e(n)}</b> <span class='dim'>&mdash; {e(d)}</span></li>" for n, d in v) + "</ul></section>" for k, v in USES.items())
     (DIST / "uses" / "index.html").write_text(page("uses", "uses - riverxia", f"<h1>uses</h1><p class='tagline'>the tools, languages and infra i actually use</p><div class='cols'>{ub}</div>"))
 
     md = markdown.Markdown(extensions=["fenced_code", "tables", "codehilite"],

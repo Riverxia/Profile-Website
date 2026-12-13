@@ -1,4 +1,4 @@
-:root{--link:#6cf;--vis:#f9f;--dim:#9ad;--home-rule:#446}
+:root{--link:#6cf;--vis:#f9f;--dim:#9ad;--mascot-border:#aaa}
 *{box-sizing:border-box}
 html{min-height:100%}
 body{margin:0;min-height:100vh;color:#fff;font:16px/1.45 "Times New Roman",Times,serif;
@@ -35,18 +35,13 @@ h3{margin:.2rem 0 .4rem;text-align:center;color:#ff0;font-size:1rem;border-botto
 .cnt{margin:0;text-align:center;font:.8rem "Courier New",monospace}.cnt b{display:inline-block;margin-top:.2rem;background:#000;color:#0f0;border:2px inset #888;padding:0 .4rem;font-size:1.1rem;letter-spacing:.15em}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 1rem;align-items:start}
 .home-index{max-width:62rem;margin-inline:auto}
-.home-about{margin-bottom:1.4rem}
-.home-about p{max-width:76ch}
-.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.75rem}
-.home-posts,.home-teams,.home-awards{list-style:none;padding:0}
-.home-posts li::marker,.home-teams li::marker,.home-awards li::marker{content:""}
-.home-posts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;margin:0;padding:.55rem 0;border-bottom:1px solid var(--home-rule)}
-.home-posts time{color:var(--dim);font-size:.85em;line-height:1.7}
-.home-teams li{margin-bottom:.65rem}
-.home-awards{padding-top:.65rem;border-top:1px solid var(--home-rule)}
-.home-columns summary{color:var(--link);cursor:pointer}
-.home-terminal{border-top:1px solid var(--home-rule);padding-top:.65rem}
-@media(max-width:60rem){.home-columns{grid-template-columns:minmax(0,1fr);gap:1rem}}
+.home-about{display:flow-root;max-width:48rem;margin-inline:auto}
+.home-mascot{float:right;margin:.35rem 0 .65rem 1rem;text-align:center}
+.home-mascot img{display:block;box-sizing:content-box;border:2px outset var(--mascot-border);image-rendering:pixelated}
+.home-mascot figcaption{margin-top:.25rem;font-size:.875rem}
+.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+@media(max-width:60rem){.home-columns{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:46rem){.home-mascot img{width:64px;height:64px;margin-inline:auto}}
 .selected-work{margin-bottom:1rem}
 .selected-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
 .selected-project{margin:0;min-width:0}
