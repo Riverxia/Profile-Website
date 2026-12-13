@@ -201,6 +201,7 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc or title)}">
+<link rel="icon" type="image/png" sizes="16x16" href="{asset_base}favicon.png">
 <link rel="stylesheet" href="{asset_base}style.css">
 {head_extra}</head><body>
 <div class="top"><div class="logo"><a href="{url('www')}">riverxia<span>.sh</span></a></div>
@@ -351,7 +352,7 @@ def build(posts):
     for _, sub in SUBS:
         (DIST / sub).mkdir(parents=True)
         (DIST / sub / "style.css").write_text(css)
-        for f in ("riverxia.png", "riverxia.gif"):
+        for f in ("riverxia.png", "riverxia.gif", "favicon.png"):
             shutil.copy(ROOT / "button" / f, DIST / sub / f)
 
     aw = "".join(f"<li><b>{e(a)}</b> <span class='dim'>&mdash; {e(b)}</span></li>" for a, b in AWARDS)
