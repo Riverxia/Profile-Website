@@ -225,7 +225,7 @@ def project_links(title, post, link_to=url):
     return links
 
 
-def selected_projects(full=False):
+def selected_projects():
     cards = []
     for title, project in SELECTED_PROJECTS.items():
         _, _, _, stack, post = next(p for p in PROJECTS if p[0] == title)
@@ -237,10 +237,8 @@ def selected_projects(full=False):
             sub, path, width, height, alt = project["image"]
             src = url(sub, path)
             media = f'<a href="{src}"><img src="{src}" width="{width}" height="{height}" alt="{e(alt)}" loading="lazy" decoding="async"></a>'
-        diagram = ""
-        if full or not media:
-            steps = "".join(f"<li>{e(step)}</li>" for step in project["flow"])
-            diagram = f'<figure class="project-flow"><figcaption>Architecture</figcaption><ol>{steps}</ol></figure>'
+        steps = "".join(f"<li>{e(step)}</li>" for step in project["flow"])
+        diagram = f'<figure class="project-flow"><figcaption>Architecture</figcaption><ol>{steps}</ol></figure>'
         cards.append(
             f'<section class="box selected-project"><h3>{e(title)}</h3><p>{e(project["summary"])}</p>'
             f'<p class="dim">{e(stack)}</p><p>{links}</p>{media}{diagram}</section>'
@@ -418,35 +416,31 @@ def build(posts):
         for f in ("riverxia.png", "riverxia.gif", "favicon.png"):
             shutil.copy(ROOT / "button" / f, DIST / sub / f)
 
-    aw = "".join(f"<li><b>{e(a)}</b> <span class='dim'>&mdash; {e(b)}</span></li>" for a, b in AWARDS)
+    awards = [f"<li><b>{e(a)}</b> <span class='dim'>&mdash; {e(b)}</span></li>" for a, b in AWARDS]
     sk = "".join(f"<li><b>{k}</b>: {e(v)}</li>" for k, v in SKILLS.items())
     teams = "".join(f'<li><b><a href="{u}">{e(n)}</a></b> <br><span class="dim">{e(r)} &middot; {e(k)}</span></li>' for n, r, k, u in TEAMS)
-    latest = "".join(f'<li><span class="dim">{p["date"]}</span> <a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a></li>' for p in posts[:6])
-    paste_link = "" if PAGES else f'<li><a href="{url("paste")}">paste</a> <span class="dim">tiny text pastebin</span></li>'
+    latest = "".join(
+        f'<li><a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a>'
+        f'<time datetime="{p["date"]}">{p["date"]}</time></li>'
+        for p in posts[:6]
+    )
     terminal = public_url("www", "riverxia.sh")
     installer = public_url("dots", "dots.sh")
-    body = f"""<h1>~*~ hi, i'm river ~*~</h1>
+    body = f"""<div class="home-index">
+<h1>~*~ hi, i'm river ~*~</h1>
 <p class="tagline">ur friendly pansexual paragirlflux genderfae hecker/best otokonoko:3<br>aka gaslight gatekeep get shell (she/her/they/them)</p>
 <section class="box home-about"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT)}</section>
-{selected_projects()}
-<div class="cols">
-<section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">&gt;&gt; all posts</a> <span class='new'>NEW!</span></p></section>
-<section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">&gt;&gt; my ctftime profile</a></p></section>
-<section class="box"><h2>awards &amp; stuff</h2><ul>{aw}</ul></section>
-<section class="box"><h2>skills</h2><ul>{sk}</ul></section>
-<section class="box"><h2>site map</h2><ul><li><a href="{url('blog')}">blog</a> <span class="dim">writeups, rants, build logs</span></li>
-<li><a href="{url('projects')}">projects</a> <span class="dim">things i made</span></li>
-<li><a href="{url('uses')}">uses</a> <span class="dim">tools, languages, infra</span></li>
-<li><a href="{url('dots')}">dots</a> <span class="dim">hyprland rice + one-line installer</span></li>
-{paste_link}
-<li><a href="{url('guestbook')}">guestbook</a> <span class="dim">say hi!</span></li></ul></section>
-<section class="box"><h2>terminal version</h2><p>prefer a terminal? this site has a tui:</p>
+<div class="home-columns">
+<section><h2>latest posts</h2><ul class="home-posts">{latest}</ul><p><a href="{url('blog')}">all posts and series</a></p>
+<details class="home-terminal"><summary>read the site in your terminal</summary>
 <pre class="wrap"><code>curl -fsSL {terminal} | bash</code></pre>
-<p class="dim">or with wget:</p>
-<pre class="wrap"><code>wget -O riverxia.sh {terminal} &amp;&amp; bash riverxia.sh</code></pre>
-<p>and my dotfiles, one line:</p>
-<pre class="wrap"><code>curl -fsSL {installer} | bash</code></pre>
-<p class="dim">plain bash, <a href="{url('www', 'riverxia.sh')}">read it first</a> if you like. h/l tabs, j/k move, enter reads a post, q quits.</p></section>
+<p><a href="{url('www', 'riverxia.sh')}">read the script</a> or see <a href="{url('blog', 'curl-riverxia-sh-bash.html')}">how it works</a>.</p></details>
+</section>
+<section><h2>competitions</h2><ul class="home-teams">{teams}</ul>
+<ul class="home-awards">{''.join(awards[:3])}</ul>
+<details><summary>more results</summary><ul>{''.join(awards[3:])}</ul></details>
+<p><a href="{SOCIALS[1][1]}">my CTFtime profile</a></p></section>
+</div>
 </div>"""
     (DIST / "www" / "index.html").write_text(page("www", "riverxia", body, "river's corner of the internet"))
     gb = f"""<h1>~*~ guestbook ~*~</h1><p class="tagline">sign it! no account, no approval. entries show up right away (rate limited, so be nice).</p>
@@ -468,7 +462,7 @@ def build(posts):
         ls = project_links(t, post)
         l = "<p>" + " ".join(f'<a href="{e(u)}">[{e(n)}]</a>' for n, u in ls) + "</p>" if ls else ""
         items += f"<section class='box'><h2>{e(t)}</h2><p class='dim'>{e(y)}</p><p>{e(d)}</p><p class='dim'>stack: {e(s)}</p>{l}</section>"
-    (DIST / "projects" / "index.html").write_text(page("projects", "projects - riverxia", f"<h1>projects</h1>{selected_projects(full=True)}<h2>other projects</h2><div class='cols'>{items}</div>"))
+    (DIST / "projects" / "index.html").write_text(page("projects", "projects - riverxia", f"<h1>projects</h1>{selected_projects()}<h2>other projects</h2><div class='cols'>{items}</div>"))
 
     shots = "".join(f"<figure class='shot'><a href='shots/{f}.webp'><img src='shots/{f}.webp' alt='{e(c)}' loading='lazy'></a><figcaption class='dim'>{e(c)}</figcaption></figure>" for f, c in DOT_SHOTS)
     comps = "".join(f"<li><b><a href='https://github.com/{r}'>{e(n)}</a></b> <span class='dim'>&mdash; {e(d)}</span>" + (f"<br><span class='dim'>note: {e(note)}</span>" if note else "") + "</li>" for n, r, d, note in DOTS)
@@ -500,7 +494,8 @@ some-command 2>&1 | curl --data-binary @- paste.{DOMAIN}</code></pre>
 text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw: <code>/raw/&lt;id&gt;</code>. don't paste secrets, i can read the database.</p></section>"""
     (DIST / "paste" / "index.html").write_text(page("paste", "paste - riverxia", paste_body, "text pastebin on cloudflare durable objects"))
 
-    ub = "".join(f"<section class='box'><h2>{e(k)}</h2><ul>" + "".join(f"<li><b>{e(n)}</b> <span class='dim'>&mdash; {e(d)}</span></li>" for n, d in v) + "</ul></section>" for k, v in USES.items())
+    ub = f"<section class='box'><h2>skills</h2><ul>{sk}</ul></section>"
+    ub += "".join(f"<section class='box'><h2>{e(k)}</h2><ul>" + "".join(f"<li><b>{e(n)}</b> <span class='dim'>&mdash; {e(d)}</span></li>" for n, d in v) + "</ul></section>" for k, v in USES.items())
     (DIST / "uses" / "index.html").write_text(page("uses", "uses - riverxia", f"<h1>uses</h1><p class='tagline'>the tools, languages and infra i actually use</p><div class='cols'>{ub}</div>"))
 
     md = markdown.Markdown(extensions=["fenced_code", "tables", "codehilite"],
