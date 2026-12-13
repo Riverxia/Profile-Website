@@ -26,7 +26,6 @@ TODAY = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 INCLUDE_FUTURE = os.environ.get("INCLUDE_FUTURE") == "1"
 HIDDEN = []  # slugs held back as scheduled; filled by load_posts
 
-CONTACT = "river&#64;riverxia.sh"  # @ as an entity: mild protection from naive scrapers
 TEAMS = [
     ("idktheflag", "founded and captained (formerly)", "#58 global, #7 in the US (2026)", "https://ctftime.org/team/419270"),
     ("B4 (Bishkek Bureau of Binary Bandits)", "one of ~5 core members (team founded and captained by Vakuum)", "#10 global (2026)", "https://ctftime.org/team/431075"),
@@ -213,7 +212,6 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <div class="frame">
 <aside>
 <div class="box"><h3>~ menu ~</h3><ul class="menu">{nav}</ul></div>
-<div class="box"><h3>email me</h3><p class="mailme"><a href="mailto:{CONTACT}">{CONTACT}</a></p></div>
 <div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
 <div class="box mybtn"><h3>link to me</h3><p><picture><source media="(prefers-reduced-motion: reduce)" srcset="{asset_base}riverxia.png"><img src="{asset_base}riverxia.gif" width="88" height="31" alt="riverxia.sh"></picture></p>
 <details><summary class="dim">copy the html</summary><textarea readonly rows="5" onfocus="this.select()">{e(BUTTON_HTML)}</textarea></details></div>
@@ -321,10 +319,9 @@ def build_tui(posts):
         f"* {host('guestbook')} - guestbook, open to everyone: curl -d name=you -d message=hi guestbook.{DOMAIN}",
         f"* {host('paste')} - tiny text pastebin: echo hi | curl --data-binary @- paste.{DOMAIN}",
     ]
-    contact = html.unescape(CONTACT)
     nl = "\n\n"
     texts = [
-        nl.join(["## about", *ABOUT, "## contact", f"* email: {contact}", *[f"* {n}: {u}" for n, u in SOCIALS],
+        nl.join(["## about", *ABOUT, "## elsewhere", *[f"* {n}: {u}" for n, u in SOCIALS],
                  "## skills", *[f"* {k}: {v}" for k, v in SKILLS.items()],
                  "## around the site", f"* {host('blog')} - writeups, rants, build logs", f"* {host('projects')} - things i made", f"* {host('uses')} - tools, languages, infra",
                  f"* {host('dots')} - hyprland rice + one-line installer (see the dots tab)",
@@ -371,7 +368,6 @@ def build(posts):
 <section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">&gt;&gt; all posts</a> <span class='new'>NEW!</span></p></section>
 <section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">&gt;&gt; my ctftime profile</a></p></section>
 <section class="box"><h2>awards &amp; stuff</h2><ul>{aw}</ul></section>
-<section class="box"><h2>contact</h2><p>email me: <a href="mailto:{CONTACT}">{CONTACT}</a></p><p class="dim">writeup questions, collabs, bug reports, or just saying hi. you can also find me on github, ctftime and osu! (links on the left).</p></section>
 <section class="box"><h2>skills</h2><ul>{sk}</ul></section>
 <section class="box"><h2>site map</h2><ul><li><a href="{url('blog')}">blog</a> <span class="dim">writeups, rants, build logs</span></li>
 <li><a href="{url('projects')}">projects</a> <span class="dim">things i made</span></li>

@@ -59,7 +59,6 @@ button.link:hover{background:#00f;color:#ff0}
 .katex{font-size:1.1em}
 pre.wrap{white-space:pre-wrap;word-break:break-all;overflow:visible;padding:.6rem;background:#000;border:2px inset #888;color:var(--g-lime,#0f0)}
 pre.wrap code{color:inherit}
-.mailme{margin:0;text-align:center;word-break:break-all;font:700 .85rem "Courier New",monospace}
 
 /* one monospace stack, scaled so code has the same visual size as the serif body text.
    monospace fonts have a much taller x-height than Times at equal font-size, which made code look huge. */
