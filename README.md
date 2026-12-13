@@ -77,3 +77,45 @@ export CLOUDFLARE_API_TOKEN=...   # needs Workers edit
 ```
 
 Adding a post: drop `posts/<slug>.md` (no number needed) and deploy.
+
+## GitHub Pages
+
+Run `python3 build.py --pages` after installing the build dependencies. Publish
+the contents of `dist/pages-build/www/` (including `.nojekyll`) to the root of
+`main` in `TogiFerretFerret/togiferretferret.github.io`. Pages publishes from
+`main` at `/`. Rebuild and push the output to publish source changes.
+
+In Firebase project `riverxia-dev-portfolio`, add `togiferretferret.github.io`
+under Authentication → Settings → Authorized domains. Keep Anonymous and
+Google enabled under Sign-in method. If the browser API key has HTTP-referrer
+restrictions, add `https://togiferretferret.github.io/*` to its allowed websites.
+
+Add this match inside the existing Firestore `match /databases/{database}/documents`
+block. Replace `OWNER_FIREBASE_UID` with the Google-sign-in user's UID from
+Authentication → Users. The Pages guestbook starts with an empty collection.
+The original guestbook stores its entries in Cloudflare.
+
+```
+match /guestbookEntries/{entryId} {
+  allow read: if true;
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasAll(['name', 'message', 'website', 'timestamp'])
+    && request.resource.data.keys().hasOnly(['name', 'message', 'website', 'timestamp'])
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0
+    && request.resource.data.name.size() <= 49
+    && request.resource.data.message is string
+    && request.resource.data.message.size() > 0
+    && request.resource.data.message.size() <= 499
+    && request.resource.data.website is string
+    && request.resource.data.website.size() <= 199
+    && (request.resource.data.website == ''
+        || request.resource.data.website.matches('(?i)https?://[^ ]+'))
+    && request.resource.data.timestamp == request.time;
+  allow delete: if request.auth != null
+    && request.auth.uid == 'OWNER_FIREBASE_UID';
+}
+```
+
+The Firestore rules validate submissions and restrict deletion to the owner. The original
+Cloudflare guestbook's per-IP and global rate limits are specific to its backend.

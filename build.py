@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Static build: python3 build.py [--prod]  ->  dist/{www,blog,projects,uses}/
+"""Static build: python3 build.py [--prod | --pages]
 --prod uses real riverxia.sh links; default uses local paths for preview.
-Each dist/<sub> is one deployable site root (see deploy.sh)."""
+Each dist/<sub> is one deployable site root (see deploy.sh).
+--pages assembles the GitHub Pages site in dist/pages-build/www/."""
 import datetime, html, json, os, re, shlex, shutil, subprocess, sys
 from collections import Counter
 from pathlib import Path
@@ -13,6 +14,8 @@ POSTS = ROOT / "posts"
 DIST = ROOT / "dist"
 DOMAIN = "riverxia.sh"
 PROD = "--prod" in sys.argv
+PAGES = "--pages" in sys.argv
+PAGES_ORIGIN = "https://togiferretferret.github.io"
 # scheduled posts: a post whose `date:` is after today (America/New_York) is hidden until that day.
 # INCLUDE_FUTURE=1 shows them anyway (the preview target does).
 TODAY = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
@@ -31,6 +34,13 @@ SOCIALS = [
     ("ao3", "https://archiveofourown.org/users/Riverxia"),
 ]
 SUBS = [("home", "www"), ("blog", "blog"), ("projects", "projects"), ("uses", "uses"), ("dots", "dots"), ("paste", "paste"), ("guestbook", "guestbook")]
+SERIES = {
+    "computing-but-disrespectful": (
+        "Computing, but Disrespectful",
+        "An unnecessarily comprehensive guide to humanity's increasingly elaborate methods of manipulating electricity.",
+    ),
+}
+WORDS_PER_MINUTE = 225
 
 ABOUT = [
     "hi! i'm riverxia (i go by river). rawr. i'm a high school hacker and programmer who lives mostly in a terminal.",
@@ -84,7 +94,6 @@ DOT_SHOTS = [("terminal-wide", "terminal + fastfetch (NERV layout)"), ("wallpape
              ("quickshell-mpris", "mpris player"), ("quickshell-karaoke", "karaoke lyrics + cava visualizer"), ("rofi", "rofi launcher"),
              ("nvim-dash", "neovim dashboard"), ("fastfetch-colorsync-wide", "colorsync: everything recolors from the wallpaper"), ("lockscreen", "QML lockscreen")]
 PROJECTS = [
-    ("aimrpg", "in development", "indie game i'm lead dev on. someone else's project, i run the dev side.", "Go, Postgres", ""),
     ("cctf.rs", "2026", "CTFd rebuilt from scratch in Rust. hand-rolled SMTP/JWT, rhai scripting, per-team k8s instancing.", "Rust, Kubernetes", "cctf-rs"),
     ("Prosody Writer", "2026", "realtime poetry editor: live stress, meter, rhyme, sound devices and form detection. an incremental DP over the full Prosodic library, so scansion never enumerates pronunciations.", "Python, FastAPI, Prosodic, JavaScript", "prosody-writer"),
     ("Personal Website", "2026", "this site. static, no build framework. six subdomains, a curl-able terminal version of it, and a one-line dotfiles installer.", "Python, HTML, CSS, Cloudflare Workers", ""),
@@ -99,7 +108,6 @@ PROJECTS = [
 PROJECT_LINKS = {
     "paste.riverxia.sh": [("try it", "https://paste.riverxia.sh")],
     "Hyprland dots": [("gallery + installer", "https://dots.riverxia.sh"), ("repo", "https://github.com/TogiFerretFerret/dotfiles")],
-    "aimrpg": [("website", "https://aimrpg.com"), ("steam", "https://store.steampowered.com/app/4947810")],
     "cctf.rs": [("repo", "https://github.com/TogiFerretFerret/cctf.rs")],
     "Prosody Writer": [("repo", "https://github.com/TogiFerretFerret/prosody-writer")],
     "Neovim Dots": [("repo", "https://github.com/TogiFerretFerret/nvim-dots")],
@@ -175,6 +183,8 @@ def render_math(htmltext, exprs):
 
 
 def url(sub, path=""):
+    if PAGES:
+        return f"/{path}" if sub == "www" else f"/{sub}/{path}"
     if not PROD:
         return f"/{sub}/{path}"
     host = DOMAIN if sub == "www" else f"{sub}.{DOMAIN}"
@@ -182,7 +192,8 @@ def url(sub, path=""):
 
 
 def page(sub, title, body, desc="", extra="", head_extra=""):
-    nav = "".join(f'<li><a class="{"on" if s == sub else ""}" href="{url(s)}">{n}</a></li>' for n, s in SUBS)
+    nav = "".join(f'<li><a class="{"on" if s == sub else ""}" href="{url(s)}">{n}</a></li>' for n, s in SUBS if not (PAGES and s == "paste"))
+    asset_base = "/" if PAGES else ""
     btns = "".join(f'<a class="b88" style="background:{bg};color:{fg}" href="{u or "#"}">{e(n)}</a>' for n, bg, fg, u in BUTTONS)
     mq = " &#9733; ".join(["welcome to riverxia.sh", "CTF player", "competitive programmer", "osu! enjoyer", "rust haver", "thanks for visiting"] * 2)
     return f"""<!doctype html>
@@ -190,7 +201,7 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc or title)}">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{asset_base}style.css">
 {head_extra}</head><body>
 <div class="top"><div class="logo"><a href="{url('www')}">riverxia<span>.sh</span></a></div>
 <div class="marq"><span>{mq}</span></div></div>
@@ -199,7 +210,7 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <div class="box"><h3>~ menu ~</h3><ul class="menu">{nav}</ul></div>
 <div class="box"><h3>email me</h3><p class="mailme"><a href="mailto:{CONTACT}">{CONTACT}</a></p></div>
 <div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
-<div class="box mybtn"><h3>link to me</h3><p><picture><source media="(prefers-reduced-motion: reduce)" srcset="riverxia.png"><img src="riverxia.gif" width="88" height="31" alt="riverxia.sh"></picture></p>
+<div class="box mybtn"><h3>link to me</h3><p><picture><source media="(prefers-reduced-motion: reduce)" srcset="{asset_base}riverxia.png"><img src="{asset_base}riverxia.gif" width="88" height="31" alt="riverxia.sh"></picture></p>
 <details><summary class="dim">copy the html</summary><textarea readonly rows="5" onfocus="this.select()">{e(BUTTON_HTML)}</textarea></details></div>
 <div class="box"><h3>stats</h3><p class="cnt">you are visitor<br><b id="hits">???????</b></p></div>
 </aside>
@@ -229,11 +240,18 @@ def load_posts():
                     meta[k.strip()] = v.strip()
             body = m.group(2)
         legacy = int(meta["id"]) if meta.get("id", "").isdigit() else None
+        series = meta.get("series")
+        if series is not None and series not in SERIES:
+            raise ValueError(f"{f.name}: unknown series {series!r}")
         # optional `time: HH:MM` orders posts that share a date (display shows only the date)
         when = meta.get("time", "") if re.fullmatch(r"\d{1,2}:\d{2}", meta.get("time", "")) else ""
+        readable = re.sub(r"\]\([^\n)]*\)", "]", body)
+        words = len(re.findall(r"[^\W_]+(?:[’'-][^\W_]+)*", readable))
+        read_minutes = max(1, (words + WORDS_PER_MINUTE - 1) // WORDS_PER_MINUTE)
         out.append(dict(slug=f.stem, title=meta.get("title", f.stem), date=meta.get("date", ""), time=when.zfill(5) if when else "",
                         desc=meta.get("description", ""), tags=[x.strip() for x in meta.get("tags", "").split(",") if x.strip()],
-                        body=body, legacy_id=legacy, comment_key=str(legacy) if legacy is not None else f.stem))
+                        body=body, series=series, read_minutes=read_minutes,
+                        legacy_id=legacy, comment_key=str(legacy) if legacy is not None else f.stem))
     HIDDEN.clear()
     if not INCLUDE_FUTURE:
         HIDDEN.extend(p["slug"] for p in out if p["date"] > TODAY)
@@ -244,9 +262,60 @@ def load_posts():
     return out
 
 
+def post_meta(post):
+    return f'{post["date"]} &middot; {post["read_minutes"]} min read'
+
+
+def build_series(posts):
+    """Write series pages and return their links and installment navigation."""
+    members = {}
+    for post in reversed(posts):
+        if post["series"]:
+            members.setdefault(post["series"], []).append(post)
+
+    links = []
+    navigation = {}
+    post_slugs = {post["slug"] for post in posts}
+    for series, installments in members.items():
+        slug = f"series-{series}"
+        if slug in post_slugs:
+            raise ValueError(f"series {series!r} and post {slug!r} share a URL")
+        filename = f"{slug}.html"
+        title, description = SERIES[series]
+        series_link = f'<a href="{filename}">{e(title)}</a>'
+        links.append(f"<li>{series_link}</li>")
+        post_links = [f'<a href="{p["slug"]}.html">{e(p["title"])}</a>' for p in installments]
+        entries = "".join(
+            f'<li>{link} <span class="dim">{post_meta(p)}</span></li>'
+            for p, link in zip(installments, post_links)
+        )
+        body = (f'<p><a href="{url("blog")}">&lt;&lt; back to blog</a></p>'
+                f'<h1>{e(title)}</h1><p class="tagline">{e(description)}</p>'
+                f'<section class="box"><ol class="loose">{entries}</ol></section>')
+        (DIST / "blog" / filename).write_text(page("blog", f"{title} - riverxia", body, description))
+
+        for i, post in enumerate(installments):
+            label = f'{series_link} <span class="dim">({i + 1} of {len(installments)})</span>'
+            previous = f"<li>Previous: {post_links[i - 1]}</li>" if i else ""
+            following = f"<li>Next: {post_links[i + 1]}</li>" if i + 1 < len(installments) else ""
+            navigation[post["slug"]] = (
+                f'<nav class="box" aria-label="Series"><p>{label}</p>'
+                + (f"<ul>{previous}{following}</ul>" if previous or following else "")
+                + "</nav>"
+            )
+    index = f'<section class="box"><h2>Series</h2><ul>{"".join(links)}</ul></section>' if links else ""
+    return index, navigation
+
+
 def build_tui(posts):
     """dist/www/riverxia.sh: bash TUI of the site (template in tui/riverxia.sh, site data embedded as shell strings)."""
     host = lambda sub: f"https://{DOMAIN}" if sub == "www" else f"https://{sub}.{DOMAIN}"
+    if PAGES:
+        host = lambda sub: PAGES_ORIGIN + url(sub).rstrip("/")
+    services = [f"* {host('guestbook')} - guestbook"] if PAGES else [
+        f"* {host('guestbook')} - guestbook, open to everyone: curl -d name=you -d message=hi guestbook.{DOMAIN}",
+        f"* {host('paste')} - tiny text pastebin: echo hi | curl --data-binary @- paste.{DOMAIN}",
+    ]
     contact = html.unescape(CONTACT)
     nl = "\n\n"
     texts = [
@@ -254,8 +323,7 @@ def build_tui(posts):
                  "## skills", *[f"* {k}: {v}" for k, v in SKILLS.items()],
                  "## around the site", f"* {host('blog')} - writeups, rants, build logs", f"* {host('projects')} - things i made", f"* {host('uses')} - tools, languages, infra",
                  f"* {host('dots')} - hyprland rice + one-line installer (see the dots tab)",
-                 f"* {host('guestbook')} - guestbook, open to everyone: curl -d name=you -d message=hi guestbook.{DOMAIN}",
-                 f"* {host('paste')} - tiny text pastebin: echo hi | curl --data-binary @- paste.{DOMAIN}"]),
+                 *services]),
         "",  # posts tab is a list, generated at runtime
         nl.join(["## ctf teams", *[f"* {n} - {r}, {k} {u}" for n, r, k, u in TEAMS], "## awards & stuff", *[f"* {a} - {b}" for a, b in AWARDS]]),
         nl.join(["## projects", *[f"* {t} ({y}) - {d} stack: {s}" + "".join(f" [{n}: {u}]" for n, u in PROJECT_LINKS.get(t, [])) + (f" [writeup: {host('blog')}/{post}]" if post else "")
@@ -290,6 +358,7 @@ def build(posts):
     sk = "".join(f"<li><b>{k}</b>: {e(v)}</li>" for k, v in SKILLS.items())
     teams = "".join(f'<li><b><a href="{u}">{e(n)}</a></b> <br><span class="dim">{e(r)} &middot; {e(k)}</span></li>' for n, r, k, u in TEAMS)
     latest = "".join(f'<li><span class="dim">{p["date"]}</span> <a href="{url("blog", p["slug"] + ".html")}">{e(p["title"])}</a></li>' for p in posts[:6])
+    paste_link = "" if PAGES else f'<li><a href="{url("paste")}">paste</a> <span class="dim">tiny text pastebin</span></li>'
     body = f"""<h1>~*~ hi, i'm river ~*~</h1>
 <p class="tagline">ur friendly pansexual paragirlflux genderfae hecker/best otokonoko:3<br>aka gaslight gatekeep get shell (she/her/they/them)</p>
 <div class="cols">
@@ -303,7 +372,7 @@ def build(posts):
 <li><a href="{url('projects')}">projects</a> <span class="dim">things i made</span></li>
 <li><a href="{url('uses')}">uses</a> <span class="dim">tools, languages, infra</span></li>
 <li><a href="{url('dots')}">dots</a> <span class="dim">hyprland rice + one-line installer</span></li>
-<li><a href="{url('paste')}">paste</a> <span class="dim">tiny text pastebin</span></li>
+{paste_link}
 <li><a href="{url('guestbook')}">guestbook</a> <span class="dim">say hi!</span></li></ul></section>
 <section class="box"><h2>terminal version</h2><p>prefer a terminal? this site has a tui:</p>
 <pre class="wrap"><code>curl -s riverxia.sh | bash</code></pre>
@@ -317,12 +386,19 @@ def build(posts):
     gb = f"""<h1>~*~ guestbook ~*~</h1><p class="tagline">sign it! no account, no approval. entries show up right away (rate limited, so be nice).</p>
 <section class="box" id="guestbook"><noscript>the guestbook form needs javascript. from a terminal: <code>curl -d name=you -d message=hi guestbook.{DOMAIN}</code></noscript></section>
 <p class="dim">terminal: <code>curl guestbook.{DOMAIN}</code> to read it, <code>curl -d name=you -d message='hi!' guestbook.{DOMAIN}</code> to sign it.</p>"""
+    guestbook_client = "guestbook-client.js"
+    if PAGES:
+        gb = ('<h1>~*~ guestbook ~*~</h1><p class="tagline">say hi! no account needed.</p>'
+              '<section class="box" id="guestbook"><noscript>the guestbook needs javascript.</noscript></section>')
+        guestbook_client = "guestbook-firebase.js"
     (DIST / "guestbook" / "index.html").write_text(page("guestbook", "guestbook - riverxia", gb, "sign river's guestbook", extra='<script type="module" src="guestbook.js"></script>'))
-    shutil.copy(ROOT / "guestbook-client.js", DIST / "guestbook" / "guestbook.js")
+    shutil.copy(ROOT / guestbook_client, DIST / "guestbook" / "guestbook.js")
     (DIST / "www" / "_redirects").write_text(f"/guestbook https://guestbook.{DOMAIN}/ 301\n/guestbook.html https://guestbook.{DOMAIN}/ 301\n")
 
     items = ""
     for t, y, d, s, post in PROJECTS:
+        if PAGES and t == f"paste.{DOMAIN}":
+            continue
         ls = list(PROJECT_LINKS.get(t, []))
         if post:
             ls.append(("writeup", url("blog", post + ".html")))
@@ -365,6 +441,7 @@ text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw:
 
     md = markdown.Markdown(extensions=["fenced_code", "tables", "codehilite"],
                            extension_configs={"codehilite": {"noclasses": True, "pygments_style": "native"}})
+    series_index, series_navigation = build_series(posts)
     rows = ""
     for p in posts:
         md.reset()
@@ -372,19 +449,21 @@ text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw:
         text, exprs = extract_math(p["body"].replace("/blog/assets/", "assets/"))
         content = render_math(md.convert(text), exprs)
         has_math = bool(exprs)
+        series_nav = series_navigation.get(p["slug"], "")
         (DIST / "blog" / f"{p['slug']}.html").write_text(page("blog", p["title"] + " - riverxia",
-            f"<p><a href='{url('blog')}'>&lt;&lt; back to blog</a></p><h1>{e(p['title'])}</h1><p class='dim'>{p['date']} {tags}</p><article class='box'>{content}</article><section class='box' id='comments' data-post='{e(p['comment_key'])}'><noscript>comments need javascript.</noscript></section>", desc=p["desc"], extra='<script type="module" src="comments.js"></script>',
+            f"<p><a href='{url('blog')}'>&lt;&lt; back to blog</a></p><h1>{e(p['title'])}</h1><p class='dim'>{post_meta(p)} {tags}</p>{series_nav}<article class='box'>{content}</article><section class='box' id='comments' data-post='{e(p['comment_key'])}'><noscript>comments need javascript.</noscript></section>", desc=p["desc"], extra='<script type="module" src="comments.js"></script>',
             head_extra='<link rel="stylesheet" href="katex/katex.min.css">\n' if has_math else ""))
         chips = " ".join(f"<a class='tag' href='?tag={e(t)}' data-tag='{e(t)}'>{e(t)}</a>" for t in p["tags"])
-        rows += f"<li data-tags='{e(','.join(p['tags']))}'><span class='dim'>{p['date']}</span> <a href='{p['slug']}.html'>{e(p['title'])}</a> {chips}<br><span class='dim'>{e(p['desc'])}</span></li>"
+        rows += f"<li data-tags='{e(','.join(p['tags']))}'><span class='dim'>{post_meta(p)}</span> <a href='{p['slug']}.html'>{e(p['title'])}</a> {chips}<br><span class='dim'>{e(p['desc'])}</span></li>"
         (DIST / "blog" / f"{p['slug']}.md").write_text(f"# {p['title']}\n{p['date']}  [{', '.join(p['tags'])}]\n\n{p['body'].strip()}\n")
     counts = Counter(t for p in posts for t in p["tags"])
     tagbar = ("<div class='box' id='tagbar'><b>filter by tag:</b> <a class='tag on' href='.' data-tag=''>all</a> "
               + " ".join(f"<a class='tag' href='?tag={e(t)}' data-tag='{e(t)}'>{e(t)} ({n})</a>" for t, n in sorted(counts.items(), key=lambda x: (-x[1], x[0])))
               + "</div>")
-    (DIST / "blog" / "index.html").write_text(page("blog", "blog - riverxia", f"<h1>~*~ blog ~*~</h1><p><a href='rss.xml'>[rss]</a></p>{tagbar}<section class='box'><ul class='loose' id='posts'>{rows}</ul><p id='none' class='dim' hidden>no posts with that tag.</p></section>", extra=TAG_JS))
-    feed = "".join(f"<item><title>{e(p['title'])}</title><link>{url('blog', p['slug'] + '.html')}</link><description>{e(p['desc'])}</description></item>" for p in posts)
-    (DIST / "blog" / "rss.xml").write_text(f'<?xml version="1.0"?><rss version="2.0"><channel><title>riverxia</title><link>{url("blog")}</link><description>blog</description>{feed}</channel></rss>')
+    (DIST / "blog" / "index.html").write_text(page("blog", "blog - riverxia", f"<h1>~*~ blog ~*~</h1><p><a href='rss.xml'>[rss]</a></p>{series_index}{tagbar}<section class='box'><ul class='loose' id='posts'>{rows}</ul><p id='none' class='dim' hidden>no posts with that tag.</p></section>", extra=TAG_JS))
+    feed_origin = PAGES_ORIGIN if PAGES else ""
+    feed = "".join(f"<item><title>{e(p['title'])}</title><link>{feed_origin}{url('blog', p['slug'] + '.html')}</link><description>{e(p['desc'])}</description></item>" for p in posts)
+    (DIST / "blog" / "rss.xml").write_text(f'<?xml version="1.0"?><rss version="2.0"><channel><title>riverxia</title><link>{feed_origin}{url("blog")}</link><description>blog</description>{feed}</channel></rss>')
     redirects = []  # old /postN urls -> new slugs (cloudflare workers static assets honours _redirects)
     for p in posts:
         if p["legacy_id"] is not None:
@@ -419,5 +498,14 @@ if __name__ == "__main__":
     _lock = open(ROOT / ".build.lock", "w")
     fcntl.flock(_lock, fcntl.LOCK_EX)
     posts = load_posts()
+    if PAGES:
+        DIST = ROOT / "dist" / "pages-build"
     build(posts)
+    if PAGES:
+        for sub in ("blog", "projects", "uses", "dots", "guestbook"):
+            (DIST / sub / "404.html").unlink()
+            (DIST / sub / "_redirects").unlink(missing_ok=True)
+            (DIST / sub).rename(DIST / "www" / sub)
+        (DIST / "www" / "_redirects").unlink()
+        (DIST / "www" / ".nojekyll").touch()
     print("built", len(posts), "posts" + (f" ({len(HIDDEN)} scheduled, hidden until their date: {', '.join(HIDDEN)})" if HIDDEN else ""))
