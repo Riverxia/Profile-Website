@@ -266,13 +266,14 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 <link rel="icon" type="image/png" sizes="16x16" href="{asset_base}favicon.png">
 <link rel="stylesheet" href="{asset_base}style.css">
 {head_extra}</head><body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="top"><div class="logo"><a href="{url('www')}">river<span>xia</span></a></div>
 <div class="marq"><span>{mq}</span></div></div>
 <div class="frame site-frame">
 <nav class="site-nav" aria-label="Main navigation">
 <div class="box"><h3>~ menu ~</h3><ul class="menu">{nav}</ul></div>
 </nav>
-<main>
+<main id="main-content" tabindex="-1">
 {body}
 <footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. js only for the visitor counter and blog comments. &copy; 2026 riverxia &middot; <a href="https://github.com/TogiFerretFerret/Profile-Website">source</a></footer>
 </main>
