@@ -1,6 +1,6 @@
 ---
 title: Cables, but Mean
-date: 2026-11-28
+date: 2026-12-01
 description: An unnecessarily disrespectful compendium of physical connectivity.
 tags: hardware, cables, humor
 series: computing-but-disrespectful

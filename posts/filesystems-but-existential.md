@@ -1,6 +1,6 @@
 ---
 title: Filesystems, but Existential
-date: 2026-12-01
+date: 2026-12-04
 description: An unnecessarily disrespectful investigation into the persistence of information.
 tags: linux, filesystems, storage, humor
 series: computing-but-disrespectful

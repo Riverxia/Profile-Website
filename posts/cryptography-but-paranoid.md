@@ -1,6 +1,6 @@
 ---
 title: Cryptography, but Paranoid
-date: 2026-12-07
+date: 2026-12-10
 description: An unnecessarily disrespectful investigation into the mathematics of mutual distrust.
 tags: cryptography, security, humor
 series: computing-but-disrespectful

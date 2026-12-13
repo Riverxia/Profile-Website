@@ -1,6 +1,6 @@
 ---
 title: Data Structures, but Dysfunctional
-date: 2026-12-06
+date: 2026-12-09
 description: An unnecessarily disrespectful investigation into the organizational habits of information.
 tags: data structures, competitive programming, humor
 series: computing-but-disrespectful

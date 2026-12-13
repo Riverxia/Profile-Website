@@ -1,6 +1,6 @@
 ---
 title: Compilers, but Judgmental
-date: 2026-12-04
+date: 2026-12-07
 description: An unnecessarily disrespectful examination of programs that criticize other programs.
 tags: compilers, build systems, humor
 series: computing-but-disrespectful

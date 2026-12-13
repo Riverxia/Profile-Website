@@ -460,7 +460,14 @@ text only, 256 KiB max, 30 pastes per hour per ip, ttl one of 1h 1d 7d 30d. raw:
             head_extra='<link rel="stylesheet" href="katex/katex.min.css">\n' if has_math else ""))
         chips = " ".join(f"<a class='tag' href='?tag={e(t)}' data-tag='{e(t)}'>{e(t)}</a>" for t in p["tags"])
         rows += f"<li data-tags='{e(','.join(p['tags']))}'><span class='dim'>{post_meta(p)}</span> <a href='{p['slug']}.html'>{e(p['title'])}</a> {chips}<br><span class='dim'>{e(p['desc'])}</span></li>"
-        (DIST / "blog" / f"{p['slug']}.md").write_text(f"# {p['title']}\n{p['date']}  [{', '.join(p['tags'])}]\n\n{p['body'].strip()}\n")
+        post_text = f"# {p['title']}\n{p['date']}  [{', '.join(p['tags'])}]\n\n{p['body'].strip()}\n"
+        (DIST / "blog" / f"{p['slug']}.md").write_text(post_text)
+        with (DIST / "blog" / f"{p['slug']}.txt").open("wb") as terminal_post:
+            subprocess.run(
+                ["awk", "-v", "width=76", "-f", str(ROOT / "tui" / "format-post.awk")],
+                input=re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", post_text),
+                encoding="utf-8", stdout=terminal_post, check=True,
+            )
     counts = Counter(t for p in posts for t in p["tags"])
     tagbar = ("<div class='box' id='tagbar'><b>filter by tag:</b> <a class='tag on' href='.' data-tag=''>all</a> "
               + " ".join(f"<a class='tag' href='?tag={e(t)}' data-tag='{e(t)}'>{e(t)} ({n})</a>" for t, n in sorted(counts.items(), key=lambda x: (-x[1], x[0])))

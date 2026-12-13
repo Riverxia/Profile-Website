@@ -1,6 +1,6 @@
 ---
 title: Programming Languages, but Personal
-date: 2026-12-03
+date: 2026-12-06
 description: An unnecessarily disrespectful examination of humanity's methods of instructing silicon.
 tags: programming languages, compilers, humor
 series: computing-but-disrespectful

@@ -95,9 +95,10 @@ draw() {
 open_post() {
   local i=${VIS[$sel]:-} url
   [ -z "$i" ] && return
-  url="$BLOG/${P_SLUG[$i]}.md"
+  url="$BLOG/${P_SLUG[$i]}.txt"
   printf '\e[?25h\e[?1049l'
-  { fetch "$url" 2>/dev/null || echo "could not fetch $url"; } | if command -v less >/dev/null 2>&1; then less -R; else more; fi
+  { fetch "$url" 2>/dev/null || printf 'could not fetch %s\n' "$url"; } |
+    if command -v less >/dev/null 2>&1; then less -R; else more; fi
   printf '\e[?1049h\e[?25l'
 }
 

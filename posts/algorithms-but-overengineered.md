@@ -1,6 +1,6 @@
 ---
 title: Algorithms, but Overengineered
-date: 2026-12-05
+date: 2026-12-08
 description: An unnecessarily disrespectful examination of humanity's attempts to perform fewer operations.
 tags: algorithms, competitive programming, humor
 series: computing-but-disrespectful

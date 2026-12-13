@@ -1,6 +1,6 @@
 ---
 title: Operating Systems, but Religious
-date: 2026-12-02
+date: 2026-12-05
 description: An unnecessarily disrespectful examination of computational belief systems.
 tags: operating systems, linux, humor
 series: computing-but-disrespectful

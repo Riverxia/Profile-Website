@@ -1,6 +1,6 @@
 ---
 title: Plugs, but Geopolitical
-date: 2026-11-29
+date: 2026-12-02
 description: An unnecessarily disrespectful analysis of international electrical infrastructure.
 tags: hardware, power, humor
 series: computing-but-disrespectful

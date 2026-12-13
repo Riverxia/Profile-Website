@@ -1,6 +1,6 @@
 ---
 title: Protocols, but Passive-Aggressive
-date: 2026-11-30
+date: 2026-12-03
 description: An unnecessarily disrespectful compendium of computers attempting to communicate.
 tags: networking, protocols, humor
 series: computing-but-disrespectful
