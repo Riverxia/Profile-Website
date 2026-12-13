@@ -426,10 +426,9 @@ def build(posts):
     installer = public_url("dots", "dots.sh")
     body = f"""<h1>~*~ hi, i'm river ~*~</h1>
 <p class="tagline">ur friendly pansexual paragirlflux genderfae hecker/best otokonoko:3<br>aka gaslight gatekeep get shell (she/her/they/them)</p>
-<p class="intro-lead">{e(ABOUT[0])}</p>
+<section class="box home-about"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT)}</section>
 {selected_projects()}
 <div class="cols">
-<section class="box"><h2>about me</h2>{''.join(f'<p>{e(x)}</p>' for x in ABOUT[1:])}</section>
 <section class="box"><h2>latest posts</h2><ul>{latest}</ul><p><a href="{url('blog')}">&gt;&gt; all posts</a> <span class='new'>NEW!</span></p></section>
 <section class="box"><h2>ctf teams</h2><ul>{teams}</ul><p><a href="{SOCIALS[1][1]}">&gt;&gt; my ctftime profile</a></p></section>
 <section class="box"><h2>awards &amp; stuff</h2><ul>{aw}</ul></section>
