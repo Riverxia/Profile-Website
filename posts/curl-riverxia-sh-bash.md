@@ -119,7 +119,7 @@ it also fixed a bug i didn't know i had: my 404 page existed but wasn't being se
 
 ## so
 
-- try it: `curl -fsSL https://togiferretferret.github.io/riverxia.sh | bash`
-- steal my dots (carefully): `curl -fsSL https://togiferretferret.github.io/dots/dots.sh | bash -s -- --dry-run`
+- try it: `curl -fsSL https://riverxia.github.io/riverxia.sh | bash`
+- steal my dots (carefully): `curl -fsSL https://riverxia.github.io/dots/dots.sh | bash -s -- --dry-run`
 
-and [read the scripts](https://togiferretferret.github.io/riverxia.sh) before you pipe them into your shell. you should do that for everyone, including me.
+and [read the scripts](https://riverxia.github.io/riverxia.sh) before you pipe them into your shell. you should do that for everyone, including me.

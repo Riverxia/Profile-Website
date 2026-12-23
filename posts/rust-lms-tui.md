@@ -8,14 +8,14 @@ tags: rust,tui,ratatui,writeup
 
 # bromine-tui
 
-the [python server](cadmium-mcp-server.html) was built for an ai to read my lms. this one is for me: a terminal ui with a typed rust client library underneath, for the same lms. it's public and mit licensed: [blackbaud-tui](https://github.com/TogiFerretFerret/blackbaud-tui).
+the [python server](cadmium-mcp-server.html) was built for an ai to read my lms. this one is for me: a terminal ui with a typed rust client library underneath, for the same lms. it's public and mit licensed: [blackbaud-tui](https://github.com/Riverxia/blackbaud-tui).
 
 ## what it does
 
 four views: **assignments** (grouped by due date, with status buttons and personal tasks: new, edit, link to an assignment, delete), **classes** (about, work, topics, news, files, grades, people), **feed**, and **files**. mouse and keyboard both work. flags: `--demo`, `--no-cache`, `--clear-cache`.
 
 ```sh
-git clone https://github.com/TogiFerretFerret/blackbaud-tui
+git clone https://github.com/Riverxia/blackbaud-tui
 cd blackbaud-tui
 cargo install --path bromine-tui
 bromine-tui --demo   # fake data, no account

@@ -1,7 +1,7 @@
 # riverxia
 
 Personal site of **riverxia** (river). Hand-made 90s-geocities-style pages, pre-rendered to plain
-HTML/CSS. The current public site is [togiferretferret.github.io](https://togiferretferret.github.io/).
+HTML/CSS. The current public site is [riverxia.github.io](https://riverxia.github.io/).
 
 | site | what |
 |------|------|
@@ -84,14 +84,14 @@ Adding a post: drop `posts/<slug>.md` (no number needed) and deploy.
 Run `make deps`, then run `python3 build.py --pages` with the Python interpreter
 that has the build dependencies installed (usually `.venv/bin/python3`). Publish
 the contents of `dist/pages-build/www/` (including `.nojekyll`) to the root of
-`main` in `TogiFerretFerret/togiferretferret.github.io`. Pages publishes from
+`main` in `riverxia/riverxia.github.io`. Pages publishes from
 `main` at `/`. Rebuild and push the output to publish source changes.
 The build validates internal HTML links, asset URLs, anchors, and RSS URLs against the generated files. It also rejects links to the previous site domains.
 
-In Firebase project `riverxia-dev-portfolio`, add `togiferretferret.github.io`
+In Firebase project `riverxia-dev-portfolio`, add `riverxia.github.io`
 under Authentication → Settings → Authorized domains. Keep Anonymous and
 Google enabled under Sign-in method. If the browser API key has HTTP-referrer
-restrictions, add `https://togiferretferret.github.io/*` to its allowed websites.
+restrictions, add `https://riverxia.github.io/*` to its allowed websites.
 
 Add this match inside the existing Firestore `match /databases/{database}/documents`
 block. Replace `OWNER_FIREBASE_UID` with the Google-sign-in user's UID from

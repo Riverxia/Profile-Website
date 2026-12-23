@@ -79,7 +79,7 @@ the shaders (`.frag` files compiled to `.qsb`) are a whole thing: a karaoke back
 this is the part where it gets silly. i want synced lyrics everywhere: in my editor, on my desktop, in my media popup. none of the tools i wanted did it the way i wanted, so i forked them.
 
 - **lazyspotify** is a terminal spotify client. i forked it and added **synced lyrics support**. the daemon exposes the current line over a **unix socket** (`/tmp/lazyspotify-lyrics.sock`) as json: whether it's playing, and the previous, current and next lines.
-- **lrcsnc** is a tool that shows synced lyrics from `.lrc` files. my fork lives at `TogiFerretFerret/csync`, wired to the same idea.
+- **lrcsnc** is a tool that shows synced lyrics from `.lrc` files. my fork lives at `Riverxia/csync`, wired to the same idea.
 - **quickshell** has a `LyricsProvider` service that does `socat` against the lazyspotify socket and exposes `prev2`, `prev`, `current`, `next`, `next2` as plain properties. any widget can bind to those. the media popup shows three lines of lyrics, and there's a full **karaoke overlay** with shaders behind it.
 - **neovim** has the lualine plugin i mentioned in the nvim post, reading from `lrcsnc`, so the current lyric line sits in my statusline while i code.
 
@@ -132,7 +132,7 @@ there's a matching lock screen too. it lives in my hypr folder as a qml theme, s
 ## 6. the terminal side
 
 - **ghostty** is my terminal, with 75% background opacity and 20 blur, and a **custom glsl cursor shader** that draws a hexagonal trail behind the cursor, built from signed distance fields for smooth edges. the shader is named `kitty.glsl` because i started from a kitty shader and rewrote it, and never renamed the file.
-- **fish** with the tide prompt. the repo is `TogiFerretFerret/fish-config`, 67 functions in `functions/`, and universal variables (where fish keeps anything set with `set -Ux`) are gitignored on purpose. the git ignore file has a comment about it. i have a few small helpers i use constantly:
+- **fish** with the tide prompt. the repo is `Riverxia/fish-config`, 67 functions in `functions/`, and universal variables (where fish keeps anything set with `set -Ux`) are gitignored on purpose. the git ignore file has a comment about it. i have a few small helpers i use constantly:
   - `gitsic`: `git add .`, commit with "Currently Listening To: (song) - (artist)" from `playerctl`, push. (the nvim post has the story.)
   - `gitsick`: the same, but romanizes japanese titles through `kakasi` first.
   - `listening`: same idea for posting what i'm playing to discord.
@@ -158,7 +158,7 @@ and then, in no order:
 
 ## 8. installing it (if you hate yourself)
 
-the dots have an installer: `curl -fsSL https://togiferretferret.github.io/dots/dots.sh | bash`. it shallow-clones each component repo and **symlinks it into `~/.config`**. anything already at the target is moved, never deleted, into a timestamped backup folder, and it doesn't use sudo or install packages. `--list` shows components, `--dry-run` changes nothing, `--only nvim,ghostty` picks a few.
+the dots have an installer: `curl -fsSL https://riverxia.github.io/dots/dots.sh | bash`. it shallow-clones each component repo and **symlinks it into `~/.config`**. anything already at the target is moved, never deleted, into a timestamped backup folder, and it doesn't use sudo or install packages. `--list` shows components, `--dry-run` changes nothing, `--only nvim,ghostty` picks a few.
 
 (read the script before you pipe anything to bash. including mine.)
 

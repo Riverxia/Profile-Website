@@ -18,7 +18,7 @@ the readme of my neovim config says, in full:
 
 and the repo description on github says "i actually worked hard on this". both of those are true at the same time, which is the most neovim thing imaginable.
 
-the repo is [nvim-dots](https://github.com/TogiFerretFerret/nvim-dots). i wrote it by hand, and over the last year ai has helped fix parts of it. here's why i'd pick neovim over anything else, with receipts from my own config.
+the repo is [nvim-dots](https://github.com/Riverxia/nvim-dots). i wrote it by hand, and over the last year ai has helped fix parts of it. here's why i'd pick neovim over anything else, with receipts from my own config.
 
 ## 1. the config is code, and it's mine
 

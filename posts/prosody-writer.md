@@ -24,7 +24,7 @@ to be clear about the scale of what i'm comparing: **versepad's meter detector n
 
 i was going to have codex build it. then i hit my usage limit. so i wrote it myself, by hand, which turned out to be the better outcome, because the interesting part is an algorithm and i wanted to get it right.
 
-the repo is [prosody-writer](https://github.com/TogiFerretFerret/prosody-writer). it's three commits, october 7 to 8, and a bit under 850 lines of python in the package, plus 357 lines of tests.
+the repo is [prosody-writer](https://github.com/Riverxia/prosody-writer). it's three commits, october 7 to 8, and a bit under 850 lines of python in the package, plus 357 lines of tests.
 
 (yes, the last commit has a `Co-Authored-By: Claude` tag on it. i was running out the door and had claude push it for me. it didn't write any of the code, it just pressed the button.)
 
@@ -147,7 +147,7 @@ on fedora asahi (or any linux with python 3.12 and `espeak-ng`):
 
 ```sh
 sudo dnf install python3.12 espeak-ng
-git clone https://github.com/TogiFerretFerret/prosody-writer.git
+git clone https://github.com/Riverxia/prosody-writer.git
 cd prosody-writer
 PYTHON_BIN=python3.12 bash scripts/setup.sh
 .venv/bin/python -m uvicorn prosody_writer.app:app --port 8000

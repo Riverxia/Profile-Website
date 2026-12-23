@@ -5,7 +5,7 @@
 set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-git clone --quiet --depth 1 "${REPO_URL:-https://github.com/TogiFerretFerret/Profile-Website.git}" "$tmp/site"
+git clone --quiet --depth 1 "${REPO_URL:-https://github.com/Riverxia/Profile-Website.git}" "$tmp/site"
 cd "$tmp/site"
 git log -1 --format='publishing %h %s' 
 make all

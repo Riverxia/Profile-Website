@@ -81,7 +81,7 @@ my one rule on this project has been: **more code is fine if it buys flexibility
 
 ## what's next
 
-it's live, it's on [GitHub](https://github.com/TogiFerretFerret/cctf.rs), and it's still cooking — first-blood scoring curves, admin CRUD, import/export, and getting the Astro frontend fully wired to the OpenAPI client. but the core is real: you could run a CTF on this today.
+it's live, it's on [GitHub](https://github.com/Riverxia/cctf.rs), and it's still cooking — first-blood scoring curves, admin CRUD, import/export, and getting the Astro frontend fully wired to the OpenAPI client. but the core is real: you could run a CTF on this today.
 
 was rebuilding CTFd from scratch a reasonable use of my time? absolutely not. would i do it again? i'm literally still doing it.
 

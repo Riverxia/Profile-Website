@@ -21,7 +21,7 @@ DIST = ROOT / "dist"
 DOMAIN = "riverxia.sh"
 PROD = "--prod" in sys.argv
 PAGES = "--pages" in sys.argv
-PAGES_ORIGIN = "https://togiferretferret.github.io"
+PAGES_ORIGIN = "https://riverxia.github.io"
 # scheduled posts: a post whose `date:` is after today (America/New_York) is hidden until that day.
 # INCLUDE_FUTURE=1 shows them anyway (the preview target does).
 TODAY = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
@@ -33,7 +33,7 @@ TEAMS = [
     ("B4 (Bishkek Bureau of Binary Bandits)", "one of ~5 core members (team founded and captained by Vakuum)", "#10 global (2026)", "https://ctftime.org/team/431075"),
 ]
 SOCIALS = [
-    ("github", "https://github.com/TogiFerretFerret"),
+    ("github", "https://github.com/Riverxia"),
     ("ctftime", "https://ctftime.org/user/249194"),
     ("osu!", "https://osu.ppy.sh/users/34415790"),
     ("ao3", "https://archiveofourown.org/users/Riverxia"),
@@ -83,17 +83,17 @@ USES = {
 }
 # (name, github repo, short description, install note). name = the ~/.config/<name> it links to.
 DOTS = [
-    ("hypr", "TogiFerretFerret/hypr", "hyprland lua config (EVA-00 // ASAHI): modules, binds, animations, a CIELAB k-means color pipeline, QML lockscreen", "built for apple silicon / asahi; needs a hyprland with lua config support"),
-    ("quickshell", "TogiFerretFerret/quickshell", "the bar, wallpaper picker, mpris + karaoke lyrics, notification daemon, weather dashboard (Material You via matugen)", "needs quickshell and matugen; wallpaper picker: touch /tmp/qs-wallpaper-picker"),
-    ("nvim", "TogiFerretFerret/nvim-dots", "neovim, from the ground up. lazy.nvim, custom dashboard", "avante.nvim needs `make BUILD_FROM_SOURCE=true` in its lazy dir"),
-    ("fish", "TogiFerretFerret/fish-config", "fish shell: tide prompt, abbreviations, zoxide, helper functions", "some functions assume my machine (playerctl, zenity, ...)"),
-    ("fastfetch", "TogiFerretFerret/fastfetch", "the NERV / MAGI fastfetch layouts, wide and narrow, with colorsync", "wants a terminal that can show images (ghostty)"),
-    ("ghostty", "TogiFerretFerret/ghostty", "terminal config plus GLSL shaders", ""),
-    ("mpv", "TogiFerretFerret/mpv", "mpv config, scripts and fonts", ""),
-    ("yazi", "TogiFerretFerret/yazi", "yazi file manager keymap and theme", ""),
-    ("rofi", "TogiFerretFerret/rofi", "launcher, clipboard and wallpaper menus", ""),
-    ("swaync", "TogiFerretFerret/swaync", "notification center theme and toggles", ""),
-    ("matugen", "TogiFerretFerret/matugen", "color templates that retheme everything from the wallpaper", "templates write into the other configs, install it alongside them"),
+    ("hypr", "Riverxia/hypr", "hyprland lua config (EVA-00 // ASAHI): modules, binds, animations, a CIELAB k-means color pipeline, QML lockscreen", "built for apple silicon / asahi; needs a hyprland with lua config support"),
+    ("quickshell", "Riverxia/quickshell", "the bar, wallpaper picker, mpris + karaoke lyrics, notification daemon, weather dashboard (Material You via matugen)", "needs quickshell and matugen; wallpaper picker: touch /tmp/qs-wallpaper-picker"),
+    ("nvim", "Riverxia/nvim-dots", "neovim, from the ground up. lazy.nvim, custom dashboard", "avante.nvim needs `make BUILD_FROM_SOURCE=true` in its lazy dir"),
+    ("fish", "Riverxia/fish-config", "fish shell: tide prompt, abbreviations, zoxide, helper functions", "some functions assume my machine (playerctl, zenity, ...)"),
+    ("fastfetch", "Riverxia/fastfetch", "the NERV / MAGI fastfetch layouts, wide and narrow, with colorsync", "wants a terminal that can show images (ghostty)"),
+    ("ghostty", "Riverxia/ghostty", "terminal config plus GLSL shaders", ""),
+    ("mpv", "Riverxia/mpv", "mpv config, scripts and fonts", ""),
+    ("yazi", "Riverxia/yazi", "yazi file manager keymap and theme", ""),
+    ("rofi", "Riverxia/rofi", "launcher, clipboard and wallpaper menus", ""),
+    ("swaync", "Riverxia/swaync", "notification center theme and toggles", ""),
+    ("matugen", "Riverxia/matugen", "color templates that retheme everything from the wallpaper", "templates write into the other configs, install it alongside them"),
 ]
 DOT_SHOTS = [("terminal-wide", "terminal + fastfetch (NERV layout)"), ("wallpaper-switcher-1", "wallpaper picker in quickshell"), ("dashboard-clear", "weather / calendar dashboard"),
              ("quickshell-mpris", "mpris player"), ("quickshell-karaoke", "karaoke lyrics + cava visualizer"), ("rofi", "rofi launcher"),
@@ -112,10 +112,10 @@ PROJECTS = [
 ]
 PROJECT_LINKS = {
     "paste.riverxia.sh": [("try it", "https://paste.riverxia.sh")],
-    "Hyprland dots": [("repo", "https://github.com/TogiFerretFerret/dotfiles")],
-    "cctf.rs": [("repo", "https://github.com/TogiFerretFerret/cctf.rs")],
-    "Prosody Writer": [("repo", "https://github.com/TogiFerretFerret/prosody-writer")],
-    "Neovim Dots": [("repo", "https://github.com/TogiFerretFerret/nvim-dots")],
+    "Hyprland dots": [("repo", "https://github.com/Riverxia/dotfiles")],
+    "cctf.rs": [("repo", "https://github.com/Riverxia/cctf.rs")],
+    "Prosody Writer": [("repo", "https://github.com/Riverxia/prosody-writer")],
+    "Neovim Dots": [("repo", "https://github.com/Riverxia/nvim-dots")],
 }
 SELECTED_PROJECTS = {
     "Prosody Writer": {
@@ -273,7 +273,7 @@ def page(sub, title, body, desc="", extra="", head_extra=""):
 </nav>
 <main id="main-content" tabindex="-1">
 {body}
-<footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. &copy; 2026 riverxia &middot; <a href="https://github.com/TogiFerretFerret/Profile-Website">source</a></footer>
+<footer><hr>this page is best viewed in anything, at any resolution.<br>hand-made, no trackers. &copy; 2026 riverxia &middot; <a href="https://github.com/Riverxia/Profile-Website">source</a></footer>
 </main>
 <aside class="site-extras" aria-label="Elsewhere and site extras">
 <div class="box"><h3>elsewhere</h3><div class="btns">{btns}</div></div>
@@ -493,7 +493,7 @@ it shallow-clones each repo into <code>~/.local/share/riverxia-dots</code> and s
 <a href="{url('dots', 'dots.sh')}">read the script first</a>, please.</p>
 <p class="dim">heads up: these were written for one machine (an M-series macbook running asahi). expect to adjust monitors, paths and packages.</p></section>
 <section class="box"><h2>components</h2><ul>{comps}</ul>
-<p class="dim">sddm (NERV theme) needs root so the installer skips it: <a href="https://github.com/TogiFerretFerret/nerv-sddm">nerv-sddm</a>. everything also lives together in <a href="https://github.com/TogiFerretFerret/dotfiles">dotfiles</a>.</p></section>
+<p class="dim">sddm (NERV theme) needs root so the installer skips it: <a href="https://github.com/Riverxia/nerv-sddm">nerv-sddm</a>. everything also lives together in <a href="https://github.com/Riverxia/dotfiles">dotfiles</a>.</p></section>
 <h2>screenshots</h2><div class="shots">{shots}</div>"""
     (DIST / "dots" / "index.html").write_text(page("dots", "dots - riverxia", dots_body, "river's hyprland dotfiles and a one-line installer"))
     inst = (ROOT / "dots" / "install.sh").read_text()
@@ -593,7 +593,7 @@ if __name__ == "__main__":
         (DIST / "www" / "_redirects").unlink()
         (DIST / "www" / ".nojekyll").touch()
         validate_links({urlsplit(PAGES_ORIGIN).hostname: (DIST / "www").resolve()},
-                       retired_hosts=(DOMAIN, "riverxia.vercel.app"))
+                       retired_hosts=(DOMAIN, "riverxia.vercel.app", "togiferretferret.github.io"))
     elif PROD:
         validate_links({urlsplit(url(sub)).hostname: (DIST / sub).resolve() for _, sub in SUBS},
                        clean_urls=True)
