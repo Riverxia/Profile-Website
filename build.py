@@ -99,6 +99,9 @@ DOT_SHOTS = [("terminal-wide", "terminal + fastfetch (NERV layout)"), ("wallpape
              ("quickshell-mpris", "mpris player"), ("quickshell-karaoke", "karaoke lyrics + cava visualizer"), ("rofi", "rofi launcher"),
              ("nvim-dash", "neovim dashboard"), ("fastfetch-colorsync-wide", "colorsync: everything recolors from the wallpaper"), ("lockscreen", "QML lockscreen")]
 PROJECTS = [
+    ("Talon", "2026", "a student workspace that pulls in school assignments, estimates the work, and fits study blocks around the rest of your day. built with Hawk².", "TypeScript, Bun, PWA", "aluminum-prehistory-of-hawk2"),
+    ("LMSpec", "2026", "an open interoperability spec for learning management systems. providers expose assignments, grades, capabilities, and sync through a shared contract.", "Protocol Buffers, gRPC, Buf", "aluminum-prehistory-of-hawk2"),
+    ("OpenShelf", "2026, wip", "an open-source Droppy replacement for macOS with Droplet compatibility.", "Swift, SwiftUI, AppKit, native macOS frameworks", ""),
     ("cctf.rs", "2026", "CTFd rebuilt from scratch in Rust. hand-rolled SMTP/JWT, rhai scripting, per-team k8s instancing.", "Rust, Kubernetes", "cctf-rs"),
     ("Prosody Writer", "2026", "realtime poetry editor: live stress, meter, rhyme, sound devices and form detection. an incremental DP over the full Prosodic library, so scansion never enumerates pronunciations.", "Python, FastAPI, Prosodic, JavaScript", "prosody-writer"),
     ("Personal Website", "2026", "this site. static pages, a curl-able terminal version, and a one-line dotfiles installer.", "Python, HTML, CSS", "website-is-a-makefile"),
@@ -111,6 +114,8 @@ PROJECTS = [
     ("osu! Analyzer", "2024, deprecated", "gameplay data analysis.", "Python, Flask, TensorFlow", ""),
 ]
 PROJECT_LINKS = {
+    "Talon": [("repo", "https://github.com/hawk-2/talonLMS-prod")],
+    "LMSpec": [("repo", "https://github.com/hawk-2/LMSpec")],
     "paste.riverxia.sh": [("try it", "https://paste.riverxia.sh")],
     "Hyprland dots": [("repo", "https://github.com/Riverxia/dotfiles")],
     "cctf.rs": [("repo", "https://github.com/Riverxia/cctf.rs")],
